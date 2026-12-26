@@ -51,3 +51,7 @@ evidence and gates around a change (a failing reproduction test, sandboxed runs,
 independent review, a PR that explains itself) and durability. The evals show those gates
 did not stop wrong fixes here: in every "READY but wrong" case the tests and review were
 green. The gates are only as good as the criteria they check.
+
+## Change after these runs (26 Dec 2026)
+Reproduce now requires a passing suite first, rejects timeouts, and asks a fresh Claude session whether the
+test fails because of the bug. This adds at least one Claude call per bug ticket. No number in RESULTS.md includes it.

@@ -272,7 +272,7 @@ const scenarios: Record<string, (c: Client) => Promise<void>> = {
     const S = 'L repro edits source';
     const { t, result } = await runScenario('reprosrc', { FAKE_REPRO_TOUCHES_SRC: '1' }, 'RS-1', client);
     expect(S, 'non-test edit from reproduce was reverted', result.status.guardReverts.includes('reproduce: src/math.js'));
-    expect(S, 'bug still reproduced, then fixed by build', result.outcome === 'ready' && result.status.tests[0]?.passed === false);
+    expect(S, 'bug still reproduced, then fixed by build', result.outcome === 'ready' && result.status.tests.find((x) => x.label === 'repro-0')?.passed === false);
   },
 
   async M(client) {
@@ -425,6 +425,31 @@ scenarios['R'] = async (client) => {
     await ih.terminate().catch(() => {});
     killGroup(worker);
   }
+};
+
+scenarios['S'] = async (client) => {
+  const S = 'S repro test is broken';
+  const { t, result, log } = await runScenario('reprobroken', { FAKE_REPRO_BROKEN_ONCE: '1' }, 'RB-1', client);
+  const repros = log.filter((c) => c.kind === 'reproduce' && c.event === 'done');
+  expect(S, 'broken import rejected, test rewritten', repros.length === 2 && repros[1].sawRejection && result.status.steps.some((x) => x.step === 'repro-check-1'));
+  expect(S, 'READY without asking the reporter', result.outcome === 'ready' && result.clarifications === 0, result.reason);
+  expect(S, 'the broken test is not on the branch', !file(t.dir, 'RB-1', 'test/repro.test.js').includes('missing.js'));
+};
+
+scenarios['T'] = async (client) => {
+  const S = 'T repro test hangs';
+  const { result, log } = await runScenario('reprohang', { FAKE_REPRO_HANG_ONCE: '1' }, 'RH-1', client, { testTimeoutSec: 15 });
+  const repros = log.filter((c) => c.kind === 'reproduce' && c.event === 'done');
+  expect(S, 'timeout did not count as reproduced', result.status.tests.find((x) => x.label === 'repro-0')?.timedOut === true && repros.length === 2 && repros[1].sawRejection);
+  expect(S, 'rewritten test reproduced it, READY', result.outcome === 'ready' && result.clarifications === 0, result.reason);
+};
+
+scenarios['U'] = async (client) => {
+  const S = 'U suite already failing';
+  // the test command fails before forge changes anything
+  const { t, result, log } = await runScenario('redsuite', {}, 'RED-1', client, { testCommand: 'npm test --silent && exit 1' });
+  expect(S, 'escalated with the reason', result.outcome === 'escalated' && /already fail/.test(result.reason ?? ''), result.reason);
+  expect(S, 'no test or fix was written, no PR', starts(log, 'reproduce').length === 0 && starts(log, 'build').length === 0 && t.prs().length === 0);
 };
 
 function t_log(env: { FAKE_LOG: string }) { return calls(env.FAKE_LOG); }

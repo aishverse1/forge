@@ -19,12 +19,19 @@ export const understand = (t: TicketText, answers: string[]) =>
   '3. spec: expected vs actual behaviour, constraints, and concrete acceptance criteria that a test or reviewer can check.\n' +
   '4. filesOfInterest: the files that matter.';
 
-export const reproduce = (t: TicketText, spec: Spec, hint?: string) =>
+export const reproduce = (t: TicketText, spec: Spec, hint?: string, rejected?: string) =>
   `${fence(t)}\n\nSpec:\n${specText(spec)}\n\n` +
   (hint ? `Extra information from the reporter:\n<answer>\n${hint}\n</answer>\n\n` : '') +
+  (rejected ? `Your previous test was rejected and removed: ${rejected}\nWrite a corrected one.\n\n` : '') +
   'You are the reproduce step. Write a focused automated test that demonstrates the bug: it must FAIL on the current code and PASS once the bug is fixed. ' +
   'Follow the repository\'s existing test layout and framework. Only create or edit test files; do not touch the code under test. ' +
   'You cannot run commands; the pipeline will run the tests in a sandbox to confirm the test fails.';
+
+export const reproCheck = (t: TicketText, spec: Spec, reproFiles: string[], output: string) =>
+  `${fence(t)}\n\nSpec:\n${specText(spec)}\n\nA new test was written to reproduce this bug: ${reproFiles.join(', ')}. The other tests pass; with it, the run fails:\n` +
+  `<test_output>\n${output}\n</test_output>\n\n` +
+  'Read the test and the code (read-only). Does the test fail BECAUSE OF the bug in the ticket? ' +
+  'Answer false if it fails for another reason: a broken import, a syntax or type error in the test, bad setup, or an expectation the ticket does not support.';
 
 export const build = (t: TicketText, u: UnderstandOut, reproFiles: string[], testCommand: string) =>
   `${fence(t)}\n\nSpec:\n${specText(u.spec)}\n\nFiles of interest: ${u.filesOfInterest.join(', ') || '(none listed)'}\n\n` +

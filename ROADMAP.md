@@ -17,7 +17,7 @@ Phases 1–3 are what make the project strong; 4–8 are optional depth.
 - Lockfile-only install stage (scripts off, registry only, cached) + offline test stage
 - Guards: repro test protected, reproduce may only touch tests, risky areas escalate, prompt-injection filter
 - Tracker in/out (Linear + local), clarification wait, Zod handoffs, structured agent output
-- Tests: 39 unit, chaos suite 54/54 across 18 scenarios
+- Tests: 41 unit, chaos suite 63/63 across 21 scenarios
 - **Live:** real Linear ticket → real GitHub PR (FOR-2 → aishverse1/forge-demo PR #1, 18 Dec 2026)
 
 **Exit test:** kill -9 mid-step → no re-run steps, no duplicate PR. ✅ ~19 s recovery.
@@ -44,7 +44,9 @@ Phases 1–3 are what make the project strong; 4–8 are optional depth.
 
 Found by the evals and fixed in forge: vite/vitest projects could not start in the sandbox (read-only `node_modules`);
 the injection filter blocking honest security reports; narrow symptom-only fixes (builder + reviewer now target the root cause).
-- [ ] Re-run the forge side on the tasks it failed, with those fixes, and report before/after
+- [x] Re-run the forge side with those fixes and report before/after (v2 in `RESULTS.md`: 81% → 87%, baseline 91%)
+- [x] Reproduce accepted any failing test run; now it needs a green suite first, no timeout, and a failure caused by the bug (chaos S, T, U)
+- [ ] Measure the current code on ~10 new bugs that were not used to tune it
 
 **Exit test:** `npm run eval` reproduces the numbers in `RESULTS.md`; the pipeline vs. bare-claude comparison is in it, even if the pipeline loses.
 

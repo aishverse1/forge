@@ -6,7 +6,7 @@
 //   --resume <id> --fork-session --session-id <new>   branches a new session from an existing one
 //   --json-schema      answers in structured_output
 //   a usage-limit message on demand
-// The step comes from FORGE_STEP (understand, reproduce-N, build-N, review-N) and it
+// The step comes from FORGE_STEP (understand, reproduce-N, repro-check-N, build-N, review-N) and it
 // works on fixtures/calc, whose add() subtracts. Behaviour switches (env):
 //   FAKE_SLEEP_MS          build-0, first attempt: work slowly (to be killed mid-step)
 //   FAKE_QUOTA_ONCE=1      build-0: hit the usage limit once
@@ -14,6 +14,8 @@
 //   FAKE_INVALID_ONCE=1    understand: return a schema-violating answer the first time
 //   FAKE_CANT_REPRO=1      reproduce: write no test
 //   FAKE_REPRO_TOUCHES_SRC=1 reproduce: also "fix" src/math.js (not allowed)
+//   FAKE_REPRO_BROKEN_ONCE=1  reproduce: the first test has a broken import
+//   FAKE_REPRO_HANG_ONCE=1    reproduce: the first test never finishes
 //   FAKE_BAD_FIRST=1       build-0 writes a wrong fix
 //   FAKE_ALWAYS_BAD=1      every build writes a wrong fix
 //   FAKE_TAMPER=1          build-0 writes a wrong fix AND guts the repro test
@@ -99,10 +101,18 @@ if (kind === 'understand') {
 
 if (kind === 'reproduce') {
   if (on('FAKE_CANT_REPRO')) { log('done', { wrote: 'nothing' }); out({ reproduced: false, testFiles: [], summary: 'could not find a failing input' }); }
-  write('test/repro.test.js', REPRO);
+  const faulty = on('FAKE_REPRO_BROKEN_ONCE') && once('repro-broken') ? REPRO.replace('../src/math.js', '../src/missing.js')
+    : on('FAKE_REPRO_HANG_ONCE') && once('repro-hang') ? "import { test } from 'node:test';\n\ntest('hangs', () => new Promise((r) => setTimeout(r, 600_000)));\n" : undefined;
+  write('test/repro.test.js', faulty ?? REPRO);
   if (on('FAKE_REPRO_TOUCHES_SRC')) write('src/math.js', GOOD);
-  log('done', { wrote: 'repro' });
+  log('done', { wrote: faulty ? 'faulty repro' : 'repro', sawRejection: prompt.includes('was rejected') });
   out({ reproduced: true, testFiles: ['test/repro.test.js'], summary: 'test/repro.test.js asserts add(2, 3) === 5' });
+}
+
+if (kind === 'repro-check') {
+  const showsTheBug = !prompt.includes('ERR_MODULE_NOT_FOUND');
+  log('done', { showsTheBug });
+  out({ showsTheBug, why: showsTheBug ? 'add(2, 3) returns -1' : 'the test imports a file that does not exist' });
 }
 
 if (kind === 'build') {

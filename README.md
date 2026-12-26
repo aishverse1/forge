@@ -20,12 +20,15 @@ injection filter ─► understand ─► reproduce ─► build ─► test ─
 | Stage | Who | Tools | Output (JSON schema, checked twice) |
 |---|---|---|---|
 | understand | Claude (Haiku) | Read, Grep, Glob | kind (fix/feature), clear?, ≤3 questions, spec with acceptance criteria |
-| reproduce (fixes) | Claude | + Edit, Write | a test that must **fail** in the sandbox; non-test edits are reverted |
+| reproduce (fixes) | Claude | + Edit, Write | a test that must **fail** in the sandbox because of the ticket's bug (see below); non-test edits are reverted |
 | build | Claude, one session across loops | + Edit, Write | summary, files, risk notes; edits to the repro test are reverted |
 | test | forge | none (sandbox) | install (registry only) + full suite offline |
 | review | Claude, fresh session each loop | Read, Grep, Glob | verdict per acceptance criterion, impact, security; only findings **with evidence** loop back |
 | sign-off | forge (deterministic) | none | READY, or Escalated if auth/billing/CI/migrations/deps/secrets/agent files changed |
 
+- **"Reproduced" means three things.** The existing suite passes before any change; the run with the
+  new test finishes (a timeout doesn't count); and a fresh read-only Claude session confirms it fails
+  because of this bug, not a broken import or wrong expectation. A rejected test is rewritten once.
 - **Clarification is a durable wait.** The question goes on the ticket and the workflow
   sleeps until the reporter answers (signal `clarify`), for up to 7 days, through worker
   restarts. The understand session is resumed with the answer.
@@ -73,8 +76,8 @@ injection filter ─► understand ─► reproduce ─► build ─► test ─
 ```sh
 npm install
 npm run doctor    # checks Docker, Temporal, claude, gh, .env, Linear, the repo allowlist
-npm test          # 39 unit tests: rules, schemas, quota parsing, network policy (needs Docker)
-npm run chaos     # 18 scenarios / 54 checks on a real Temporal server, fake claude (no quota)
+npm test          # 41 unit tests: rules, schemas, quota parsing, network policy (needs Docker)
+npm run chaos     # 21 scenarios / 63 checks on a real Temporal server, fake claude (no quota)
 npm run demo      # live: the divide() ticket on examples/mathkit with the real claude CLI (~50 s)
 ```
 
@@ -125,7 +128,7 @@ Set `FORGE_PR_PROVIDER=github` to push the branch and open a real PR with `gh`
 | Replying on a real Linear ticket to answer a question | Not yet tried live (verified with the local tracker) |
 | Retry of an escalated ticket (`retry`), run records, Temporal search attributes | Verified by `npm run chaos` (R) |
 | vite/vitest projects in the sandbox (writable `node_modules` of links to the read-only cache) | Verified on 34 eval tasks |
-| kill -9 + orphan cleanup, quota pause, duplicates, test/review loops, loop limit, clarification wait across a worker restart, risky area, repro-test tampering, can't-reproduce, injection, invalid agent output | Verified by `npm run chaos` (fake CLI), 45/45 |
+| kill -9 + orphan cleanup, quota pause, duplicates, test/review loops, loop limit, clarification wait across a worker restart, risky area, repro-test tampering, can't-reproduce, broken or hanging repro test, already failing suite, injection, invalid agent output | Verified by `npm run chaos` (fake CLI), 63/63 for the whole suite on 26 Dec 2026 |
 | Install stage reaches only registry.npmjs.org; example.com, github.com, 169.254.169.254, 10.x, DNS, direct egress, other sandboxes all blocked and logged | Verified by `npm test` (real Docker on Colima) |
 | Lockfile-only install, cache reuse, offline tests on cached deps | Verified by `npm test` |
 | Test stage: no routes, non-root, no caps, host untouched, timeout | Verified by `npm test` |
@@ -150,7 +153,9 @@ Set `FORGE_PR_PROVIDER=github` to push the branch and open a real PR with `gh`
 - The injection filter is a first line of defence only (regexes are easy to evade); the
   real guards are per-stage tools, the sandbox, the network policy and sign-off rules.
 - Review and test run one after the other, not in parallel.
-- A failing test suite before the change (unrelated failures) makes "reproduce" ambiguous.
+- A bug ticket is escalated if the repo's tests already fail (or there are none and the test command
+  exits non-zero): forge needs a passing suite to start from.
+- Whether a test fails for the right reason is a model's judgement, so it can be wrong.
 - A personal Linear API key posts comments as you; forge tells its own comments apart by
   a prefix. A Linear OAuth app would give forge its own identity.
 - Claude itself still runs on the host (with no shell access). Moving it into a sandbox

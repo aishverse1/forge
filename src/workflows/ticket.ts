@@ -10,7 +10,7 @@ import type { EgressDecision, TestRunResult } from '../activities/sandbox.js';
 import type { TicketState } from '../activities/notify.js';
 import * as P from './prompts.js';
 import { isTestPath, injectionHits, riskyChanges } from './rules.js';
-import { BuildOut, Handoff, jsonSchema, ReproOut, ReviewOut, UnderstandOut, type Spec } from './schemas.js';
+import { BuildOut, Handoff, jsonSchema, ReproCheckOut, ReproOut, ReviewOut, UnderstandOut, type Spec } from './schemas.js';
 
 /**
  * One durable workflow per ticket revision (id: ticket-<id>-r<rev>).
@@ -39,6 +39,8 @@ export interface TicketInput {
   /** set when the ticket came from a tracker: progress, questions and outcome go there */
   source?: { issueId: string; url?: string };
   testCommand: string;
+  /** a test run longer than this counts as failed (default 600) */
+  testTimeoutSec?: number;
   worktreeRoot: string;
   /** times the pipeline may loop back to build after a failed test or review (default 3) */
   maxLoops?: number;
@@ -215,7 +217,7 @@ export async function ticketWorkflow(input: TicketInput): Promise<TicketResult> 
     }
     status.stage = `test:${label}`;
     mark(`test:${label}`);
-    const r = await sbx.runTests({ workdir, ticketId: input.ticketId, command: input.testCommand, runKey: `${wid}:${label}:test`, depsVolume: deps.volume });
+    const r = await sbx.runTests({ workdir, ticketId: input.ticketId, command: input.testCommand, runKey: `${wid}:${label}:test`, depsVolume: deps.volume, timeoutSec: input.testTimeoutSec });
     status.egress.push(...r.egress.map((e) => ({ ...e, stage: 'test' })));
     status.tests.push({ label, passed: r.passed, timedOut: r.timedOut, durationMs: r.durationMs, network: r.network, deps: deps.status });
     return r;
@@ -283,11 +285,16 @@ export async function ticketWorkflow(input: TicketInput): Promise<TicketResult> 
     let reproSession: string | undefined;
     let reproSha = baseSha;
     if (understood.kind === 'fix') {
+      // The suite must be green first, or a failing test proves nothing.
+      const baseline = await test('baseline');
+      if (!baseline.passed) throw new Escalate(`the existing tests ${baseline.timedOut ? 'time out' : 'already fail'} before any change; fix the suite first`);
+
       let hint: string | undefined;
+      let rejected: string | undefined;
       for (let attempt = 0; ; attempt++) {
         const before = (await a.checkpoint({ workdir, message: `forge(${input.ticketId}): pre-repro` })).sha;
         // branch from the understand session: it has already read the code, so reproduce starts with that context
-        const r = await agent(`reproduce-${attempt}`, P.reproduce(ticket, understood.spec, hint), EDIT, ReproOut, { model: input.models?.reproduce, forkFrom: u.sessionId });
+        const r = await agent(`reproduce-${attempt}`, P.reproduce(ticket, understood.spec, hint, rejected), EDIT, ReproOut, { model: input.models?.reproduce, forkFrom: u.sessionId });
         reproSession = r.sessionId;
         await a.checkpoint({ workdir, message: `forge(${input.ticketId}): reproduce` });
         const changed = await a.changedFiles({ workdir, sinceSha: before });
@@ -298,7 +305,14 @@ export async function ticketWorkflow(input: TicketInput): Promise<TicketResult> 
         }
         reproFiles = changed.filter(isTestPath);
         const t = reproFiles.length ? await test(`repro-${attempt}`) : undefined;
-        if (t && !t.passed) {
+        // A failing run is not enough: it must finish, and fail because of this bug.
+        rejected = undefined;
+        if (t?.timedOut) rejected = 'the test run timed out instead of failing.';
+        else if (t && !t.passed) {
+          const check = await agent(`repro-check-${attempt}`, P.reproCheck(ticket, understood.spec, reproFiles, t.output), READ, ReproCheckOut, { model: input.models?.understand });
+          if (!check.out.showsTheBug) rejected = `it does not fail because of this bug. ${check.out.why}`;
+        }
+        if (t && !t.passed && !rejected) {
           reproSha = (await a.checkpoint({ workdir, message: `forge(${input.ticketId}): repro` })).sha;
           handoff({
             fromStage: 'reproduce', summary: r.out.summary, filesTouched: reproFiles, filesOfInterest: understood.filesOfInterest,
@@ -307,9 +321,10 @@ export async function ticketWorkflow(input: TicketInput): Promise<TicketResult> 
           await say(`Reproduced the bug: ${reproFiles.join(', ')} ${reproFiles.length > 1 ? 'fail' : 'fails'} on the current code.`);
           break;
         }
-        // Couldn't show the bug: undo the attempt, ask once, then give up.
+        // Couldn't show the bug: undo the attempt and try once more. A faulty test is ours to fix; otherwise ask the reporter.
         if (reproFiles.length) await a.restoreFiles({ workdir, fromSha: before, paths: reproFiles, message: `forge(${input.ticketId}): drop non-reproducing test` });
-        if (attempt >= 1) throw new Escalate('could not reproduce the bug, even with the reporter\'s extra information');
+        if (attempt >= 1) throw new Escalate(`could not reproduce the bug after two attempts${rejected ? `; the last test was rejected: ${rejected.slice(0, 300)}` : ''}`);
+        if (rejected) continue;
         hint = await askReporter([`I couldn't reproduce this: ${reproFiles.length ? 'my test passes on the current code' : r.out.summary}. What exact input and steps show the problem?`]);
       }
     }

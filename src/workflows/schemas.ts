@@ -30,6 +30,12 @@ export const ReproOut = z.object({
 });
 export type ReproOut = z.infer<typeof ReproOut>;
 
+export const ReproCheckOut = z.object({
+  showsTheBug: z.boolean().describe('true only if the test fails because of the bug in the ticket'),
+  why: z.string().max(600),
+});
+export type ReproCheckOut = z.infer<typeof ReproCheckOut>;
+
 export const BuildOut = z.object({
   summary: z.string().max(600),
   filesTouched: z.array(z.string()),
