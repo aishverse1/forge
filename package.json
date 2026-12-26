@@ -1,0 +1,40 @@
+{
+  "name": "forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Durable ticket-to-PR AI pipeline: Temporal + claude -p, tests run in a Docker sandbox",
+  "type": "module",
+  "scripts": {
+    "up": "tsx scripts/up.ts",
+    "worker": "tsx src/worker.ts",
+    "ticket": "tsx src/cli.ts",
+    "test": "vitest run",
+    "chaos": "tsx scripts/chaos.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx scripts/demo.ts",
+    "doctor": "tsx src/doctor.ts",
+    "report": "tsx scripts/report.ts",
+    "eval": "tsx evals/run.ts",
+    "eval:prepare": "tsx evals/prepare.ts",
+    "eval:report": "tsx evals/report.ts"
+  },
+  "dependencies": {
+    "@linear/sdk": "^104.3.0",
+    "@temporalio/activity": "^1.27.0",
+    "@temporalio/client": "^1.27.0",
+    "@temporalio/common": "^1.27.0",
+    "@temporalio/worker": "^1.27.0",
+    "@temporalio/workflow": "^1.27.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

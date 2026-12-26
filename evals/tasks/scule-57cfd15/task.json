@@ -1,0 +1,18 @@
+{
+  "id": "scule-57cfd15",
+  "upstream": "unjs/scule",
+  "fixSha": "57cfd1528a03720392604a2e582782fc481657dd",
+  "baseSha": "d2c281f10e12b8e33a2ed6ef3630eeb54de7de7c",
+  "srcFiles": [
+    "src/index.ts"
+  ],
+  "hiddenTests": [
+    "test/scule.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:55:19.153Z"
+  }
+}

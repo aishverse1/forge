@@ -1,0 +1,18 @@
+5682d6688e2704897ae77888b38227fd4f57058f fix(routeToRegExp): preserve anonymous counter ids
+
+diff --git a/src/regexp.ts b/src/regexp.ts
+index fca4f87..a698471 100644
+--- a/src/regexp.ts
++++ b/src/regexp.ts
+@@ -1,9 +1,10 @@
+ export function routeToRegExp(route: string = "/"): RegExp {
+   const reSegments = [];
++  let idCtr = 0;
+   for (const segment of route.split("/")) {
+     if (!segment) continue;
+     if (segment === "*") {
+-      reSegments.push("[^/]*");
++      reSegments.push(`(?<_${idCtr++}>[^/]*)`);
+     } else if (segment.startsWith("**")) {
+       reSegments.push(
+         segment === "**" ? "?(?<_>.*)" : `?(?<${segment.slice(3)}>.+)`,

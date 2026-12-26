@@ -1,0 +1,20 @@
+cbd609509af084dac5cd5f22506dda75d51c5d13 fix: uppercase windows drive letters (#151)
+
+diff --git a/src/_internal.ts b/src/_internal.ts
+index 1f24bdd..c7e5cb6 100644
+--- a/src/_internal.ts
++++ b/src/_internal.ts
+@@ -1,7 +1,11 @@
++const _DRIVE_LETTER_START_RE = /^[A-Za-z]:\//;
++
+ // Util to normalize windows paths to posix
+ export function normalizeWindowsPath(input = "") {
+-  if (!input || !input.includes("\\")) {
++  if (!input) {
+     return input;
+   }
+-  return input.replace(/\\/g, "/");
++  return input
++    .replace(/\\/g, "/")
++    .replace(_DRIVE_LETTER_START_RE, (r) => r.toUpperCase());
+ }

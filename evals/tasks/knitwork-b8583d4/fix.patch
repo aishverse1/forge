@@ -1,0 +1,15 @@
+b8583d4db48aa2195667ae161973c54b81160f5d fix: stringify key identifier starting with number literal (#86)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index 19f0977..5f63cd7 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -15,7 +15,7 @@ export function wrapInDelimiters(
+   );
+ }
+ 
+-const VALID_IDENTIFIER_RE = /^[$_]?\w*$/;
++const VALID_IDENTIFIER_RE = /^[$_]?([A-Z_a-z]\w*|\d)$/;
+ 
+ export function genObjectKey(key: string) {
+   return VALID_IDENTIFIER_RE.test(key) ? key : genString(key);

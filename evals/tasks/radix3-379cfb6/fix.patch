@@ -1,0 +1,15 @@
+379cfb6c088a83e2b88694833a39ef391d9a6838 fix(removeRoute): remove named wildcard routes (#137)
+
+diff --git a/src/operations/remove.ts b/src/operations/remove.ts
+index 849a0c8..3105128 100644
+--- a/src/operations/remove.ts
++++ b/src/operations/remove.ts
+@@ -43,7 +43,7 @@ function _remove(
+   }
+ 
+   // Wildcard
+-  if (segment === "**") {
++  if (segment.startsWith("**")) {
+     if (node.wildcard) {
+       _remove(node.wildcard, method, segments, index + 1);
+       if (_isEmptyNode(node.wildcard)) {

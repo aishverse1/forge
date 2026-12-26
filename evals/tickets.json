@@ -1,0 +1,140 @@
+{
+  "cookie-es-d510919": {
+    "title": "parse() ignores the filter option",
+    "description": "parse(\"a=1;b=2\", { filter: (key) => key === \"a\" }) returns { a: \"1\", b: \"2\" }; the filter option should skip cookies whose key it rejects, so the result should be exactly { a: \"1\" }. Without a filter, parse(\"a=1;b=2\") should still return { a: \"1\", b: \"2\" }.",
+    "version": 2
+  },
+  "defu-11ba022": {
+    "title": "defu copies inherited enumerable properties into the result",
+    "description": "If something adds an enumerable property to Object.prototype (e.g. a polluted environment), defu({ nested: {} }, { nested: {} }) returns objects that carry that property as their own key. The result should only contain the inputs' own keys: Object.keys(result) should be [\"nested\"] and Object.keys(result.nested) should be []."
+  },
+  "defu-3942bfb": {
+    "title": "Prototype pollution through __proto__ in the first argument",
+    "description": "const malicious = JSON.parse('{\"__proto__\":{\"isAdmin\":true}}'); const result = defu(malicious, { isAdmin: false }); result.isAdmin is true, it should be false. A \"__proto__\" key coming from untrusted JSON must not change the result's prototype or override defaults."
+  },
+  "knitwork-b8583d4": {
+    "title": "genObjectFromRaw outputs invalid JS for keys that start with a number",
+    "description": "An object key like \"2xs\" is written without quotes, which is not a valid identifier, so the generated code does not parse. Keys that start with a digit must be quoted (\"2xs\": true), while keys like xs2 can stay unquoted."
+  },
+  "knitwork-c39d740": {
+    "title": "genImport ignores the singleQuotes option",
+    "description": "genImport(\"pkg\", \"foo\", { singleQuotes: true }) still produces double quotes. Expected: import foo from 'pkg';"
+  },
+  "pathe-2fa8aaa": {
+    "title": "resolveAlias does not work with aliases that end in a slash",
+    "description": "With aliases { \"~\": \"/root/index.js\", \"~/\": \"/src\" }, resolveAlias(\"~/foo/bar\", aliases) should give \"/src/foo/bar\" but uses the wrong alias. The same for Windows-style targets: { \"~win\": \"C:/root/index.js\", \"~win/\": \"C:/src\" } should resolve \"~win/foo/bar\" to \"C:/src/foo/bar\"."
+  },
+  "pathe-4353c6a": {
+    "title": "format() fails with partial path objects",
+    "description": "format({ name: \"file\" }) should return \"file\", format({ ext: \"ext\" }) and format({ ext: \".ext\" }) should return \".ext\", and format({ dir: \"/foo\", name: \"file\" }) should return \"/foo/file\", like Node's path.format. Right now partial objects give wrong results."
+  },
+  "pathe-5930a85": {
+    "title": "relative() gives wrong results when one side is the root",
+    "description": "relative(\"/\", \"/foo/bar\") should be \"foo/bar\" and relative(\"/foo\", \"/\") should be \"..\". The same for Windows roots: relative(\"C:\\\\\", \"C:\\\\foo\\\\bar\") should be \"foo/bar\" and relative(\"C:\\\\foo\", \"C:\\\\\") should be \"..\"."
+  },
+  "pathe-7534c0c": {
+    "title": "basename() returns an empty string for paths with a trailing slash",
+    "description": "basename(\"/foo/bar/\") returns \"\" but Node returns \"bar\". Trailing separators (also several, and Windows backslashes like \"C:\\\\foo\\\\bar\\\\\") should be ignored. basename(\"\") should stay \"\"."
+  },
+  "pathe-b52fcac": {
+    "title": "resolve() breaks Windows UNC paths",
+    "description": "resolve(\"\\\\\\\\server\\\\share\\\\file\") should give \"//server/share/file\", but the leading double slash of the UNC prefix is lost. Resolving relative segments against a UNC path should keep the prefix too, e.g. resolve(\"//server/share/file\", \"../path\") → \"//server/share/path\"."
+  },
+  "pathe-cbd6095": {
+    "title": "Windows drive letters are not normalized to uppercase",
+    "description": "normalize(\"c:\\\\foo\\\\bar\") returns \"c:/foo/bar\"; it should be \"C:/foo/bar\" so that paths compare equal. relative(\"C:\\\\orandea\\\\test\\\\aaa\", \"c:\\\\orandea\\\\impl\\\\bbb\") should be \"../../impl/bbb\" since they are on the same drive."
+  },
+  "pathe-e68f5cd": {
+    "title": "filename() is wrong for hidden folders, dotfiles and files without extension",
+    "description": "filename(\"./.hidden/myFile.ts\") should be \"myFile\", filename(\"/Users/john.doe/foo/myFile\") should be \"myFile\", filename(\"/temp/.gitignore\") should be \".gitignore\", and filename(\"./foo.bar.baz.js\") should be \"foo.bar.baz\". Windows paths should behave the same."
+  },
+  "pathe-e78663c": {
+    "title": "extname() is wrong for names ending in a dot",
+    "description": "extname(\"foo.\") should be \".\" like in Node, and extname(\"...\") should be \".\" too."
+  },
+  "pathe-faa2b11": {
+    "title": "relative() between different Windows drives returns a broken path",
+    "description": "relative(\"C:\\\\foo\", \"d:\\\\bar\") should return the absolute target \"D:/bar\", because there is no relative path between two drives."
+  },
+  "radix3-13c522e": {
+    "title": "findAllRoutes matches a route whose last named param is missing",
+    "description": "With routes \"/foo\", \"/foo/:bar\" and \"/foo/:bar/:qaz\", findAllRoutes for \"/foo\" should return only \"/foo\", and for \"/foo/123\" only \"/foo/:bar\". A named segment at the end of a route is required, but routes with more params are matched too."
+  },
+  "radix3-379cfb6": {
+    "title": "removeRoute does not remove named wildcard routes",
+    "description": "After createRouter([\"/user/**:id\"]) and removeRoute(router, \"GET\", \"/user/**:id\"), findRoute(router, \"GET\", \"/user/123\") still returns a match. It should return undefined."
+  },
+  "radix3-5682d66": {
+    "title": "Router params are missing for unnamed segments and empty wildcards",
+    "description": "For a route \"/path/*/foo\", routeToRegExp should give the unnamed segment a named group _0, so \"/path/anything/foo\" yields { _0: \"anything\" } and \"/path//foo\" yields { _0: \"\" }; findRoute should return the same params. For \"/path/**\", matching \"/path\" or \"/path/\" should give params { _: \"\" } (an empty wildcard), not no params. Unnamed params are numbered _0, _1, ... the same way in the router and in routeToRegExp.",
+    "version": 2
+  },
+  "radix3-5d0c8f5": {
+    "title": "routeToRegExp does not support named wildcards",
+    "description": "routeToRegExp(\"/base/**:path\") should match \"/base/anything/more\" with groups { path: \"anything/more\" }. Named wildcards (**:name) are not handled."
+  },
+  "scule-57cfd15": {
+    "title": "splitByCase splits words at characters that are not letters",
+    "description": "splitByCase(\"new-name-value\", [\"_\"]) should return [\"new-name-value\"] because only \"_\" is a separator here, but it splits at the dashes as if they were uppercase boundaries. Characters that have no case should not start a new word."
+  },
+  "ufo-0e060c7": {
+    "title": "joinURL keeps \"./\" in the result",
+    "description": "joinURL(\"/\", \"./foo\") should be \"/foo\", joinURL(\"/\", \"./\") should be \"/\", and joinURL(\"/\", \"./foo\", \"bar\") should be \"/foo/bar\". A leading \"./\" segment should not end up in the URL."
+  },
+  "ufo-229e83e": {
+    "title": "parseURL mangles paths with a colon on https URLs",
+    "description": "parseURL(\"https://test.com/t:est\") gives the wrong pathname because \"t:\" is treated like a Windows drive letter. Drive letters should only be normalized for file:// URLs; here the pathname should be \"/t:est\" with host \"test.com\"."
+  },
+  "ufo-31bc600": {
+    "title": "hasProtocol does not accept backslashes",
+    "description": "hasProtocol(\"https:\\\\/foo.com\") should be true (browsers treat \\ like /). With relative protocols accepted, hasProtocol(\"/\\\\localhost//\", true) should be true too, since a browser reads it as a protocol-relative URL; without that flag it stays false."
+  },
+  "ufo-3910926": {
+    "title": "joinRelativeURL breaks the base URL when it has a protocol",
+    "description": "joinRelativeURL(\"https://google.com/\", \"./foo\", \"/bar\") should be \"https://google.com/foo/bar\" and joinRelativeURL(\"https://google.com/\", \"../foo\") should be \"https://google.com/foo\". Currently the \"//\" after the protocol gets mangled."
+  },
+  "ufo-3bfbf5a": {
+    "title": "parseURL does not handle data: and blob: URLs",
+    "description": "parseURL(\"data:image/png;base64,aaa//bbbbbb/ccc\") should give protocol \"data:\", empty host and pathname \"image/png;base64,aaa//bbbbbb/ccc\". parseURL(\"blob:https://video_url\") should give protocol \"blob:\" and pathname \"https://video_url\". Right now the \"//\" inside is taken as a host."
+  },
+  "ufo-47f4070": {
+    "title": "encodeQueryValue does not encode \"/\"",
+    "description": "Query values containing a slash are left as \"/\" which breaks redirect URLs like ?redirect=http://google.com. encodeQueryValue should encode \"/\" as %2F, so normalizing \"http://localhost/?redirect=http:%2F%2Fgoogle.com?q=test\" keeps the %2F."
+  },
+  "ufo-4d024df": {
+    "title": "parseQuery breaks on keys like toString",
+    "description": "getQuery(\"http://foo.com/?toString=foo\") should return { toString: \"foo\" }, but the key collides with Object.prototype. Parsed query objects should not inherit from Object.prototype."
+  },
+  "ufo-5cd9e67": {
+    "title": "withoutBase can return a protocol-relative URL (open redirect)",
+    "description": "withoutBase(\"/legacy//evil.com\", \"/legacy\") returns \"//evil.com\", which a browser treats as another host. Leading slashes in the result should collapse to one: \"/evil.com\". Same with base \"/legacy/\" or three slashes. withoutBase(\"/legacy//\", \"/legacy\") should be \"/\"."
+  },
+  "ufo-62199a0": {
+    "title": "withProtocol mishandles protocol-relative URLs",
+    "description": "withProtocol(\"//example.com\", \"https://\") should be \"https://example.com\", not \"https:////example.com\". withProtocol(\"example.com\", \"https://\") is \"https://example.com\". A malformed \"://example.com\" has no protocol and should become \"https://://example.com\"."
+  },
+  "ufo-6cd1fcd": {
+    "title": "withoutTrailingSlash removes slashes inside the query string",
+    "description": "withoutTrailingSlash(\"foo?k=/\") should stay \"foo?k=/\" and withoutTrailingSlash(\"foo/?k=/\") should be \"foo?k=/\": only the trailing slash of the path should be removed, never a slash in a query value. Also \"foo/?k=/&x=y#abc\" → \"foo?k=/&x=y#abc\". With respectQueryAndFragment=false the old behaviour (strip the last slash of the whole string) stays."
+  },
+  "ufo-6e1ea34": {
+    "title": "withQuery adds empty arrays as an empty key",
+    "description": "withQuery(\"/\", { a: \"X\", \"b[]\": [], c: \"Y\" }) should be \"/?a=X&c=Y\". An empty array value should be left out of the query string."
+  },
+  "ufo-75a280c": {
+    "title": "parseHost returns the port as a number",
+    "description": "parseHost(\"localhost:3000\") should return { hostname: \"localhost\", port: \"3000\" }, with the port as a string like everywhere else in the library."
+  },
+  "ufo-768210a": {
+    "title": "parseURL is case-sensitive about the protocol",
+    "description": "parseURL(\"Https://domain.test:3000#owo\") should return protocol \"https:\", host \"domain.test:3000\", hash \"#owo\". Mixed-case protocols like \"javascrIpt:alert(1)\" should also be recognised (protocol \"javascript:\"), including with a leading \"\\0\"."
+  },
+  "ufo-eb29945": {
+    "title": "withBase/withoutBase match bases on a string prefix, not a path segment",
+    "description": "withoutBase(\"/admin-dashboard\", \"/admin/\") returns \"-dashboard\" because \"/admin\" is a string prefix. It should stay \"/admin-dashboard\". Likewise withBase(\"/admin-dashboard\", \"/admin\") should be \"/admin/admin-dashboard\", while withBase(\"/admin/dashboard\", \"/admin/\") stays \"/admin/dashboard\" and withoutBase(\"/admin/dashboard\", \"/admin/\") is \"/dashboard\"."
+  },
+  "ufo-f437a3b": {
+    "title": "isScriptProtocol is case-sensitive",
+    "description": "isScriptProtocol(\"javaScript:\") returns false; it should be true. Protocols are case-insensitive, so mixed case must not bypass the check."
+  }
+}

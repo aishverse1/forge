@@ -1,0 +1,18 @@
+{
+  "id": "radix3-13c522e",
+  "upstream": "unjs/radix3",
+  "fixSha": "13c522ef283827b1f572d58c83492dcb1531424d",
+  "baseSha": "122de5f432a6fd34418f966bb5fdee85de645745",
+  "srcFiles": [
+    "src/operations/find-all.ts"
+  ],
+  "hiddenTests": [
+    "test/find-all.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:55:15.434Z"
+  }
+}

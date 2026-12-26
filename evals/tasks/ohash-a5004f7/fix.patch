@@ -1,0 +1,15 @@
+a5004f7175236d7d44864e77bc7ce20a93b77130 fix(utils): diff falsy primitive values (#196)
+
+diff --git a/src/utils/diff.ts b/src/utils/diff.ts
+index d68876c..803908a 100644
+--- a/src/utils/diff.ts
++++ b/src/utils/diff.ts
+@@ -43,7 +43,7 @@ function _diff(h1: DiffHashedObject, h2: DiffHashedObject): DiffEntry[] {
+ }
+ 
+ function _toHashedObject(obj: any, key = ""): DiffHashedObject {
+-  if (obj && typeof obj !== "object") {
++  if (obj === null || typeof obj !== "object") {
+     return new DiffHashedObject(key, obj, serialize(obj));
+   }
+   const props: Record<string, DiffHashedObject> = {};

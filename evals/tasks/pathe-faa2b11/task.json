@@ -1,0 +1,18 @@
+{
+  "id": "pathe-faa2b11",
+  "upstream": "unjs/pathe",
+  "fixSha": "faa2b11f90a70befd6af6f58365391b6ec385fcc",
+  "baseSha": "2fa8aaaa6fdf88eaf3713e016cc0a324b9ecc691",
+  "srcFiles": [
+    "src/path.ts"
+  ],
+  "hiddenTests": [
+    "test/index.spec.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:52:34.552Z"
+  }
+}

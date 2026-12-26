@@ -1,0 +1,36 @@
+2fa8aaaa6fdf88eaf3713e016cc0a324b9ecc691 fix(resolveAlias): handle aliases ending with trailing slash (#155)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index f3f160e..887ca5f 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -42,9 +42,16 @@ export function normalizeAliases(_aliases: Record<string, string>) {
+ export function resolveAlias(path: string, aliases: Record<string, string>) {
+   const _path = normalizeWindowsPath(path);
+   aliases = normalizeAliases(aliases);
+-  for (const alias in aliases) {
+-    if (_path.startsWith(alias) && pathSeparators.has(_path[alias.length])) {
+-      return join(aliases[alias], _path.slice(alias.length));
++  for (const [alias, to] of Object.entries(aliases)) {
++    if (!_path.startsWith(alias)) {
++      continue;
++    }
++
++    // Strip trailing slash from alias for check
++    const _alias = hasTrailingSlash(alias) ? alias.slice(0, -1) : alias;
++
++    if (hasTrailingSlash(_path[_alias.length])) {
++      return join(to, _path.slice(alias.length));
+     }
+   }
+   return _path;
+@@ -61,3 +68,9 @@ export function filename(path: string) {
+ function _compareAliases(a: string, b: string) {
+   return b.split("/").length - a.split("/").length;
+ }
++
++// Returns true if path ends with a slash or **is empty**
++function hasTrailingSlash(path = "/") {
++  const lastChar = path[path.length - 1];
++  return lastChar === "/" || lastChar === "\\";
++}

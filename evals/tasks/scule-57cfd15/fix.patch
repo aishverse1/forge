@@ -1,0 +1,15 @@
+57cfd1528a03720392604a2e582782fc481657dd fix(isUppercase): assume characters lowercase by default (#71)
+
+diff --git a/src/index.ts b/src/index.ts
+index b49fdc5..a5036e6 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -16,7 +16,7 @@ export function isUppercase(char = ""): boolean | undefined {
+   if (NUMBER_CHAR_RE.test(char)) {
+     return undefined;
+   }
+-  return char.toUpperCase() === char;
++  return char !== char.toLowerCase();
+ }
+ 
+ export function splitByCase<T extends string>(str: T): SplitByCase<T>;

@@ -1,0 +1,18 @@
+13c522ef283827b1f572d58c83492dcb1531424d fix(findAll): last named segment is required (#128)
+
+diff --git a/src/operations/find-all.ts b/src/operations/find-all.ts
+index 5d80819..3866d04 100644
+--- a/src/operations/find-all.ts
++++ b/src/operations/find-all.ts
+@@ -52,7 +52,10 @@ function _findAll<T>(
+     if (index === segments.length && node.param.methods) {
+       const match = node.param.methods[method] || node.param.methods[""];
+       if (match) {
+-        matches.push(...match);
++        const pMap = match[0].paramsMap;
++        if (pMap?.[pMap?.length - 1]?.[2]) {
++          matches.push(...match);
++        }
+       }
+     }
+   }

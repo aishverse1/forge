@@ -1,0 +1,18 @@
+{
+  "id": "ufo-768210a",
+  "upstream": "unjs/ufo",
+  "fixSha": "768210a3cd4df99051d2f2981a7791030224db5b",
+  "baseSha": "92b63c210c186fd079318e630eb56a5f4ffdf7b0",
+  "srcFiles": [
+    "src/parse.ts"
+  ],
+  "hiddenTests": [
+    "test/parse.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:53:26.978Z"
+  }
+}

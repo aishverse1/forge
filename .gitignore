@@ -1,0 +1,11 @@
+node_modules/
+.chaos/
+.demo/
+.forge-data/
+.forge-worktrees/
+.env
+.env.*
+
+.DS_Store
+RESUME.md
+!.env.example

@@ -1,0 +1,78 @@
+base: false
+
+ possible prototype pollution with safeDestr[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/index.test.ts[2m > [22mdestr[2m > [22mthrows an error if it's a invalid JSON texts with safeDestr
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Unexpected end of JSON input' but got 'Expected property name or \'}\' in JS…'[39m
+
+Expected: [32m"[7mUne[27mxpected [7mend of JSON input[27m"[39m
+Received: [31m"[7mE[27mxpected [7mproperty name or '}' in JSON at position 6 (line 1 column 7)[27m"[39m
+
+[36m [2m❯[22m test/index.test.ts:[2m153:47[22m[39m
+    [90m151| [39m
+    [90m152| [39m    [35mfor[39m ([35mconst[39m testCase [35mof[39m testCases) {
+    [90m153| [39m      [34mexpect[39m(() [33m=>[39m [34msafeDestr[39m(testCase[33m.[39minput))[33m.[39m[34mtoThrowError[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m154| [39m        testCase[33m.[39moutput [33m||[39m [32m""[39m[33m,[39m
+    [90m155| [39m      )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 18:57:28
+[2m   Duration [22m 224ms[2m (transform 58ms, setup 0ms, collect 65ms, tests 14ms, environment 0ms, prepare 50ms)[22m
+
+
+
+hidden-on-base fails: true
+
+x.test.ts:[2m196:37[22m[39m
+    [90m194| [39m
+    [90m195| [39m    [35mfor[39m ([35mconst[39m testCase [35mof[39m testCases) {
+    [90m196| [39m      [34mexpect[39m([34mdestr[39m(testCase[33m.[39minput))[33m.[39m[34mtoStrictEqual[39m(testCase[33m.[39moutput)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m197| [39m    }
+    [90m198| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 18:57:29
+[2m   Duration [22m 237ms[2m (transform 55ms, setup 0ms, collect 61ms, tests 20ms, environment 0ms, prepare 49ms)[22m
+
+
+
+with fix: false
+
+  [32m✓[39m destr[2m > [22mparses number[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/index.test.ts[2m > [22mdestr[2m > [22mthrows an error if it's a invalid JSON texts with safeDestr
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Unexpected end of JSON input' but got 'Expected property name or \'}\' in JS…'[39m
+
+Expected: [32m"[7mUne[27mxpected [7mend of JSON input[27m"[39m
+Received: [31m"[7mE[27mxpected [7mproperty name or '}' in JSON at position 6 (line 1 column 7)[27m"[39m
+
+[36m [2m❯[22m test/index.test.ts:[2m153:47[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 18:57:30
+    [90m151| [39m
+    [90m152| [39m    [35mfor[39m ([35mconst[39m testCase [35mof[39m testCases) {
+    [90m153| [39m      [34mexpect[39m(() [33m=>[39m [34msafeDestr[39m(testCase[33m.[39minput))[33m.[39m[34mtoThrowError[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m154| [39m        testCase[33m.[39moutput [33m||[39m [32m""[39m[33m,[39m
+    [90m155| [39m      )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m   Duration [22m 279ms[2m (transform 74ms, setup 0ms, collect 66ms, tests 23ms, environment 0ms, prepare 85ms)[22m
+

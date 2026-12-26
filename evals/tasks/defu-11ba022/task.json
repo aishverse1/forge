@@ -1,0 +1,18 @@
+{
+  "id": "defu-11ba022",
+  "upstream": "unjs/defu",
+  "fixSha": "11ba02213d4b1c6b02dd686041f75edc479c98e9",
+  "baseSha": "3942bfbbcaa72084bd4284846c83bd61ed7c8b29",
+  "srcFiles": [
+    "src/defu.ts"
+  ],
+  "hiddenTests": [
+    "test/defu.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:54:47.284Z"
+  }
+}

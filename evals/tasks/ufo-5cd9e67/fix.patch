@@ -1,0 +1,19 @@
+5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f fix(withoutBase): collapse leading slashes (#335)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index 19004d9..ea98aba 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -328,8 +328,10 @@ export function withoutBase(input: string, base: string) {
+   if (nextChar && nextChar !== "/" && nextChar !== "?") {
+     return input;
+   }
+-  const trimmed = input.slice(_base.length);
+-  return trimmed[0] === "/" ? trimmed : "/" + trimmed;
++  // Collapse leading slashes to prevent protocol-relative URL injection
++  // e.g. withoutBase("/legacy//evil.com", "/legacy") must not return "//evil.com"
++  const trimmed = input.slice(_base.length).replace(/^\/+/, "");
++  return "/" + trimmed;
+ }
+ 
+ /**

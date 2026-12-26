@@ -1,0 +1,18 @@
+{
+  "id": "radix3-379cfb6",
+  "upstream": "unjs/radix3",
+  "fixSha": "379cfb6c088a83e2b88694833a39ef391d9a6838",
+  "baseSha": "87f7125af7fdcdc8f41355a79069318d862eabc7",
+  "srcFiles": [
+    "src/operations/remove.ts"
+  ],
+  "hiddenTests": [
+    "test/router.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:54:53.760Z"
+  }
+}

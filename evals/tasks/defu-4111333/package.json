@@ -1,0 +1,27 @@
+{
+  "name": "defu",
+  "version": "6.1.2",
+  "description": "Recursively assign default properties. Lightweight and Fast!",
+  "repository": "unjs/defu",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/defu.d.ts",
+      "require": "./dist/defu.cjs",
+      "import": "./dist/defu.mjs"
+    }
+  },
+  "main": "./dist/defu.cjs",
+  "module": "./dist/defu.mjs",
+  "types": "./dist/defu.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "expect-type": "^0.17.3",
+    "vitest": "3.2.4"
+  }
+}

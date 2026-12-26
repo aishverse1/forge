@@ -1,0 +1,16 @@
+fffa3dca769ec1a01515bb5327bde8a80bf86893 fix(serialize): class name collision with globalThis (#138)
+
+diff --git a/src/serialize.ts b/src/serialize.ts
+index 1796303..56f7a62 100644
+--- a/src/serialize.ts
++++ b/src/serialize.ts
+@@ -93,7 +93,8 @@ const Serializer = /*@__PURE__*/ (function () {
+           ? ""
+           : constructor.name;
+ 
+-      if (objName !== "" && objName in globalThis) {
++      // @ts-expect-error
++      if (objName !== "" && globalThis[objName] === constructor) {
+         return this.serializeBuiltInType(objName, object);
+       }
+       if (typeof object.toJSON === "function") {

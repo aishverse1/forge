@@ -1,0 +1,18 @@
+{
+  "id": "ohash-fffa3dc",
+  "upstream": "unjs/ohash",
+  "fixSha": "fffa3dca769ec1a01515bb5327bde8a80bf86893",
+  "baseSha": "1b92c95324c02062ab7e99d39a7fdfebceb433c3",
+  "srcFiles": [
+    "src/serialize.ts"
+  ],
+  "hiddenTests": [
+    "test/serialize.test.ts"
+  ],
+  "validation": {
+    "basePasses": false,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": false,
+    "checkedAt": "2026-12-18T18:57:26.705Z"
+  }
+}

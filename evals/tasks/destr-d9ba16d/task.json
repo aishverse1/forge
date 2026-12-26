@@ -1,0 +1,18 @@
+{
+  "id": "destr-d9ba16d",
+  "upstream": "unjs/destr",
+  "fixSha": "d9ba16d7ad5c3afb6d8c8e84f6d24dba616013fe",
+  "baseSha": "37210516ccef951dcc870f17a5abee52122a3122",
+  "srcFiles": [
+    "src/index.ts"
+  ],
+  "hiddenTests": [
+    "test/index.test.ts"
+  ],
+  "validation": {
+    "basePasses": false,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": false,
+    "checkedAt": "2026-12-18T18:57:31.279Z"
+  }
+}

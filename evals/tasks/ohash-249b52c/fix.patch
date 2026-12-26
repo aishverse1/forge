@@ -1,0 +1,20 @@
+249b52ceb1010870ea9c56e1dac79cf8aea3a342 fix(serialize): handling objects with null constructors (#131)
+
+diff --git a/src/serialize.ts b/src/serialize.ts
+index e84f8aa..0ced0b6 100644
+--- a/src/serialize.ts
++++ b/src/serialize.ts
+@@ -78,8 +78,11 @@ const Serializer = /*@__PURE__*/ (function () {
+         throw new Error(`Cannot serialize ${objType}`);
+       }
+ 
+-      const constructorName = object.constructor.name;
+-      const objName = constructorName === "Object" ? "" : constructorName;
++      const constructorName = object.constructor?.name;
++      const objName =
++        constructorName === "Object" || constructorName === undefined
++          ? ""
++          : constructorName;
+ 
+       if (typeof object.toJSON === "function") {
+         return objName + this.$object(object.toJSON());

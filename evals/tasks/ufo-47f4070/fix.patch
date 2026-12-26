@@ -1,0 +1,14 @@
+47f4070ea63f4ecbb4a8d72cc5fbb8532e86930e fix(encodeQueryValue): encode the slash character (#198)
+
+diff --git a/src/encoding.ts b/src/encoding.ts
+index 7a34e1f..3ab3b95 100644
+--- a/src/encoding.ts
++++ b/src/encoding.ts
+@@ -61,6 +61,7 @@ export function encodeQueryValue(input: QueryValue): string {
+       .replace(AMPERSAND_RE, "%26")
+       .replace(ENC_BACKTICK_RE, "`")
+       .replace(ENC_CARET_RE, "^")
++      .replace(SLASH_RE, "%2F")
+   );
+ }
+ 

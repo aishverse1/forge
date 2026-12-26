@@ -1,0 +1,24 @@
+75a280c9e0d2bdfce597c36a64ea9ca5de7872f0 fix: port should be string
+
+diff --git a/src/parse.ts b/src/parse.ts
+index 6459d53..2e85f9c 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -16,7 +16,7 @@ export interface ParsedAuth {
+ 
+ export interface ParsedHost {
+   hostname: string;
+-  port: number;
++  port: string;
+ }
+ 
+ export function parseURL(input = "", defaultProto?: string): ParsedURL {
+@@ -68,7 +68,7 @@ export function parseHost(input = ""): ParsedHost {
+   const [hostname, port] = (input.match(/([^/:]*):?(\d+)?/) || []).splice(1);
+   return {
+     hostname: decode(hostname),
+-    port: port ? Number.parseInt(port) : undefined,
++    port,
+   };
+ }
+ 

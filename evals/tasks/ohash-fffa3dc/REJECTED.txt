@@ -1,0 +1,69 @@
+base: false
+
+st.ts[2m > [22mbundle size[2m > [22mserialize
+[41m[1m FAIL [22m[49m test/bundle.test.ts[2m > [22mbundle size[2m > [22mhash
+[31m[1mError[22m: Build failed with 2 errors:
+src/hash.ts:2:23: ERROR: Could not resolve "ohash/crypto"
+src/index.ts:6:23: ERROR: Could not resolve "ohash/crypto"[39m
+[90m [2m❯[22m failureErrorWithLog ../../cache/node_modules/esbuild/lib/main.js:[2m1467:15[22m[39m
+[90m [2m❯[22m ../../cache/node_modules/esbuild/lib/main.js:[2m926:25[22m[39m
+[90m [2m❯[22m ../../cache/node_modules/esbuild/lib/main.js:[2m878:52[22m[39m
+[90m [2m❯[22m buildResponseToResult ../../cache/node_modules/esbuild/lib/main.js:[2m924:7[22m[39m
+[90m [2m❯[22m ../../cache/node_modules/esbuild/lib/main.js:[2m951:16[22m[39m
+[90m [2m❯[22m responseCallbacks.<computed> ../../cache/node_modules/esbuild/lib/main.js:[2m603:9[22m[39m
+[90m [2m❯[22m handleIncomingPacket ../../cache/node_modules/esbuild/lib/main.js:[2m658:12[22m[39m
+[90m [2m❯[22m Socket.readFromStdout ../../cache/node_modules/esbuild/lib/main.js:[2m581:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 18:57:20
+[2m   Duration [22m 1.14s[2m (transform 157ms, setup 0ms, collect 132ms, tests 42ms, environment 1ms, prepare 309ms)[22m
+
+
+
+hidden-on-base fails: true
+
+../cache/node_modules/esbuild/lib/main.js:[2m951:16[22m[39m
+[90m [2m❯[22m responseCallbacks.<computed> ../../cache/node_modules/esbuild/lib/main.js:[2m603:9[22m[39m
+[90m [2m❯[22m handleIncomingPacket ../../cache/node_modules/esbuild/lib/main.js:[2m658:12[22m[39m
+[90m [2m❯[22m Socket.readFromStdout ../../cache/node_modules/esbuild/lib/main.js:[2m581:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 18:57:22
+[2m   Duration [22m 1.19s[2m (transform 162ms, setup 0ms, collect 115ms, tests 46ms, environment 1ms, prepare 313ms)[22m
+
+
+
+with fix: false
+
+22m[39m
+[90m [2m❯[22m handleIncomingPacket ../../cache/node_modules/esbuild/lib/main.js:[2m658:12[22m[39m
+[90m [2m❯[22m Socket.readFromStdout ../../cache/node_modules/esbuild/lib/main.js:[2m581:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+ [31m❯[39m test/bundle.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 22[2mms[22m[39m
+   [32m✓[39m bundle size[2m > [22mdigest (js)[32m 11[2mms[22m[39m
+[31m   [31m×[31m bundle size[2m > [22mserialize[39m[32m 6[2mms[22m[39m
+[31m     → Build failed with 2 errors:
+src/hash.ts:2:23: ERROR: Could not resolve "ohash/crypto"
+src/index.ts:6:23: ERROR: Could not resolve "ohash/crypto"[39m
+[31m   [31m×[31m bundle size[2m > [22mhash[39m[32m 4[2mms[22m[39m
+[31m     → Build failed with 2 errors:
+src/hash.ts:2:23: ERROR: Could not resolve "ohash/crypto"
+src/index.ts:6:23: ERROR: Could not resolve "ohash/crypto"[39m
+ [32m✓[39m test/utils.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m test/crypto.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 18:57:24
+[2m   Duration [22m 1.42s[2m (transform 176ms, setup 0ms, collect 118ms, tests 46ms, environment 1ms, prepare 485ms)[22m
+

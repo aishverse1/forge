@@ -1,0 +1,17 @@
+5a0e8ed4f527650eab57d1d880867d3f9272a3cd fix(findExports): exclude parameter names from function declaration export names (#319)
+
+diff --git a/src/analyze.ts b/src/analyze.ts
+index 2382219..0d9b04f 100644
+--- a/src/analyze.ts
++++ b/src/analyze.ts
+@@ -398,6 +398,10 @@ export function findExports(code: string): ESMExport[] {
+   });
+   // Parse extra names (foo, bar)
+   for (const declaredExport of declaredExports) {
++    // function declarations don't have extra names
++    if (/^export\s+(?:async\s+)?function/.test(declaredExport.code)) {
++      continue;
++    }
+     const extraNamesStr = (declaredExport as any).extraNames as
+       | string
+       | undefined;

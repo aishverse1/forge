@@ -1,0 +1,83 @@
+base: false
+
+0m155| [39m      [34mexpect[39m(result)[33m.[39m[34mtoBe[39m(t[33m.[39moutput)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m156| [39m    })[33m;[39m
+    [90m157| [39m  }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/utils.test.ts[2m > [22mlookupNodeModuleSubpath[2m > [22mresolves with exports field (with conditions)
+[31m[1mAssertionError[22m: expected './src/index.js' to be './' // Object.is equality[39m
+
+Expected: [32m"./"[39m
+Received: [31m"./[7msrc/index.js[27m"[39m
+
+[36m [2m❯[22m test/utils.test.ts:[2m155:22[22m[39m
+    [90m153| [39m    [34mit[39m(t[33m.[39mname[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m154| [39m      [35mconst[39m result [33m=[39m [35mawait[39m [34mlookupNodeModuleSubpath[39m(t[33m.[39minput)[33m;[39m
+    [90m155| [39m      [34mexpect[39m(result)[33m.[39m[34mtoBe[39m(t[33m.[39moutput)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m156| [39m    })[33m;[39m
+    [90m157| [39m  }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m173 passed[39m[22m[90m (177)[39m
+[2m   Start at [22m 18:57:45
+[2m   Duration [22m 944ms[2m (transform 103ms, setup 0ms, collect 277ms, tests 65ms, environment 0ms, prepare 206ms)[22m
+
+
+
+hidden-on-base fails: true
+
+[39m () [33m=>[39m {
+    [90m154| [39m      [35mconst[39m result [33m=[39m [35mawait[39m [34mlookupNodeModuleSubpath[39m(t[33m.[39minput)[33m;[39m
+    [90m155| [39m      [34mexpect[39m(result)[33m.[39m[34mtoBe[39m(t[33m.[39moutput)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m156| [39m    })[33m;[39m
+    [90m157| [39m  }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m173 passed[39m[22m[90m (178)[39m
+[2m   Start at [22m 18:57:47
+[2m   Duration [22m 913ms[2m (transform 97ms, setup 0ms, collect 269ms, tests 65ms, environment 0ms, prepare 195ms)[22m
+
+
+
+with fix: false
+
+0m155| [39m      [34mexpect[39m(result)[33m.[39m[34mtoBe[39m(t[33m.[39moutput)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m156| [39m    })[33m;[39m
+    [90m157| [39m  }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/utils.test.ts[2m > [22mlookupNodeModuleSubpath[2m > [22mresolves with exports field (with conditions)
+[31m[1mAssertionError[22m: expected './src/index.js' to be './' // Object.is equality[39m
+
+Expected: [32m"./"[39m
+Received: [31m"./[7msrc/index.js[27m"[39m
+
+[36m [2m❯[22m test/utils.test.ts:[2m155:22[22m[39m
+    [90m153| [39m    [34mit[39m(t[33m.[39mname[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m154| [39m      [35mconst[39m result [33m=[39m [35mawait[39m [34mlookupNodeModuleSubpath[39m(t[33m.[39minput)[33m;[39m
+    [90m155| [39m      [34mexpect[39m(result)[33m.[39m[34mtoBe[39m(t[33m.[39moutput)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m156| [39m    })[33m;[39m
+    [90m157| [39m  }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m174 passed[39m[22m[90m (178)[39m
+[2m   Start at [22m 18:57:48
+[2m   Duration [22m 897ms[2m (transform 105ms, setup 0ms, collect 277ms, tests 64ms, environment 0ms, prepare 185ms)[22m
+

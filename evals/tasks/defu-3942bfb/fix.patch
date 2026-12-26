@@ -1,0 +1,15 @@
+3942bfbbcaa72084bd4284846c83bd61ed7c8b29 fix: prevent prototype pollution via `__proto__` in defaults (#156)
+
+diff --git a/src/defu.ts b/src/defu.ts
+index 168ddff..5eb3cc8 100644
+--- a/src/defu.ts
++++ b/src/defu.ts
+@@ -7,7 +7,7 @@ function _defu<T>(baseObject: T, defaults: any, namespace = ".", merger?: Merger
+     return _defu(baseObject, {}, namespace, merger);
+   }
+ 
+-  const object = Object.assign({}, defaults);
++  const object = { ...defaults };
+ 
+   for (const key in baseObject) {
+     if (key === "__proto__" || key === "constructor") {

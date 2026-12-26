@@ -1,0 +1,18 @@
+4353c6aa69db3ec90adc4a30fd54bbe1f5f0b675 fix(format): allow calls with partial arguments (#198)
+
+diff --git a/src/_path.ts b/src/_path.ts
+index 84eb4c9..f4be9b2 100644
+--- a/src/_path.ts
++++ b/src/_path.ts
+@@ -250,7 +250,10 @@ export const dirname: typeof path.dirname = function (p) {
+ };
+ 
+ export const format: typeof path.format = function (p) {
+-  const segments = [p.root, p.dir, p.base ?? p.name + p.ext].filter(Boolean);
++  const ext = p.ext ? (p.ext.startsWith(".") ? p.ext : `.${p.ext}`) : "";
++  const segments = [p.root, p.dir, p.base ?? (p.name ?? "") + ext].filter(
++    Boolean,
++  ) as string[];
+   return normalizeWindowsPath(
+     p.root ? resolve(...segments) : segments.join("/"),
+   );

@@ -1,0 +1,21 @@
+6968b45c63d12f5c268e638a775aadb23a330279 fix(serialize): allow `input.toJSON()` to return any type (#135)
+
+diff --git a/src/serialize.ts b/src/serialize.ts
+index 56f7a62..9060823 100644
+--- a/src/serialize.ts
++++ b/src/serialize.ts
+@@ -98,7 +98,13 @@ const Serializer = /*@__PURE__*/ (function () {
+         return this.serializeBuiltInType(objName, object);
+       }
+       if (typeof object.toJSON === "function") {
+-        return objName + this.$object(object.toJSON());
++        const json = object.toJSON();
++        return (
++          objName +
++          (json !== null && typeof json === "object"
++            ? this.$object(json)
++            : `(${this.serialize(json)})`)
++        );
+       }
+       return this.serializeObjectEntries(objName, Object.entries(object));
+     }

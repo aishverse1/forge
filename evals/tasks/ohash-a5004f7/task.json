@@ -1,0 +1,18 @@
+{
+  "id": "ohash-a5004f7",
+  "upstream": "unjs/ohash",
+  "fixSha": "a5004f7175236d7d44864e77bc7ce20a93b77130",
+  "baseSha": "1d9402ecaa40b2e20ab1fd58bd67de9b2d5a46b9",
+  "srcFiles": [
+    "src/utils/diff.ts"
+  ],
+  "hiddenTests": [
+    "test/utils.test.ts"
+  ],
+  "validation": {
+    "basePasses": false,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": false,
+    "checkedAt": "2026-12-18T18:57:09.537Z"
+  }
+}

@@ -1,0 +1,17 @@
+31bc6001316b5fb9f43e72932b56ac81f243738f fix(hasProtocol): accept backslash too (#122)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index 00260c4..215358a 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -7,8 +7,8 @@ export function isRelative(inputString: string) {
+   return ["./", "../"].some((string_) => inputString.startsWith(string_));
+ }
+ 
+-const PROTOCOL_REGEX = /^\w{2,}:(\/\/)?/;
+-const PROTOCOL_RELATIVE_REGEX = /^\/\/[^/]+/;
++const PROTOCOL_REGEX = /^\w{2,}:([/\\]{2})?/;
++const PROTOCOL_RELATIVE_REGEX = /^[/\\]{2}[^/\\]+/;
+ 
+ export function hasProtocol(
+   inputString: string,

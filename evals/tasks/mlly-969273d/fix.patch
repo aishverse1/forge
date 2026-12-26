@@ -1,0 +1,19 @@
+969273d925e6b3bf9d991b2384e33731a231dd48 fix(interopDefault): assign props to default function export (#258)
+
+diff --git a/src/cjs.ts b/src/cjs.ts
+index 9e9593f..5d8b8ff 100644
+--- a/src/cjs.ts
++++ b/src/cjs.ts
+@@ -67,7 +67,11 @@ export function interopDefault(
+   if (defaultValue === undefined || defaultValue === null) {
+     return sourceModule;
+   }
+-  if (typeof defaultValue !== "object") {
++  const _defaultType = typeof defaultValue;
++  if (
++    _defaultType !== "object" &&
++    !(_defaultType === "function" && !opts.preferNamespace)
++  ) {
+     return opts.preferNamespace ? sourceModule : defaultValue;
+   }
+   for (const key in sourceModule) {

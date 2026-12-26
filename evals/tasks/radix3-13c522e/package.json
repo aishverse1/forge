@@ -1,0 +1,37 @@
+{
+  "name": "rou3",
+  "version": "0.5.1",
+  "description": "Lightweight and fast router for JavaScript based on Radix Tree",
+  "repository": "unjs/rou3",
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.23.0",
+    "mitata": "^0.1.11",
+    "rou3-release": "npm:rou3@0.5.1",
+    "vitest": "3.2.4"
+  }
+}

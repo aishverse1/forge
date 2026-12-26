@@ -1,0 +1,40 @@
+base: true
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/tmp/w[39m
+
+ [32m✓[39m test/defu.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 18:55:05
+[2m   Duration [22m 142ms[2m (transform 35ms, setup 0ms, collect 37ms, tests 4ms, environment 0ms, prepare 32ms)[22m
+
+
+
+hidden-on-base fails: false
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/tmp/w[39m
+
+ [32m✓[39m test/defu.test.ts [2m([22m[2m19 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (19)[39m
+[2m   Start at [22m 18:55:06
+[2m   Duration [22m 166ms[2m (transform 37ms, setup 0ms, collect 45ms, tests 4ms, environment 0ms, prepare 37ms)[22m
+
+
+
+with fix: true
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/tmp/w[39m
+
+ [32m✓[39m test/defu.test.ts [2m([22m[2m19 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (19)[39m
+[2m   Start at [22m 18:55:07
+[2m   Duration [22m 142ms[2m (transform 33ms, setup 0ms, collect 38ms, tests 4ms, environment 0ms, prepare 32ms)[22m
+

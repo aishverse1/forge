@@ -1,0 +1,18 @@
+{
+  "id": "mlly-5a0e8ed",
+  "upstream": "unjs/mlly",
+  "fixSha": "5a0e8ed4f527650eab57d1d880867d3f9272a3cd",
+  "baseSha": "a3278d7127920b1b01cc76023bb26731f50b0a3f",
+  "srcFiles": [
+    "src/analyze.ts"
+  ],
+  "hiddenTests": [
+    "test/exports.test.ts"
+  ],
+  "validation": {
+    "basePasses": false,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": false,
+    "checkedAt": "2026-12-18T18:57:24.788Z"
+  }
+}

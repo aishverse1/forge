@@ -1,0 +1,15 @@
+83699b696d77ec903ad469aef0e6646f5a177efb fix(parseStaticImport): omit empty import names (#232)
+
+diff --git a/src/analyze.ts b/src/analyze.ts
+index 89b8c8e..c09d1ff 100644
+--- a/src/analyze.ts
++++ b/src/analyze.ts
+@@ -128,7 +128,7 @@ export function parseStaticImport(
+     const _match = namedImport.match(/^\s*(\S*) as (\S*)\s*$/);
+     const source = _match?.[1] || namedImport.trim();
+     const importName = _match?.[2] || source;
+-    if (!TYPE_RE.test(source)) {
++    if (source && !TYPE_RE.test(source)) {
+       namedImports[source] = importName;
+     }
+   }

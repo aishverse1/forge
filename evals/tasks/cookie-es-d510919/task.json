@@ -1,0 +1,18 @@
+{
+  "id": "cookie-es-d510919",
+  "upstream": "unjs/cookie-es",
+  "fixSha": "d510919849ceffd21e993f9a76cdb7759ce393fb",
+  "baseSha": "fec694a17fc5ce90fedcff02f85820af3d6ed17a",
+  "srcFiles": [
+    "src/cookie/parse.ts"
+  ],
+  "hiddenTests": [
+    "test/cookie-parse.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:55:23.340Z"
+  }
+}

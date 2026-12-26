@@ -1,0 +1,13 @@
+6e1ea3488a70a97b9246228387116f36ebcd7340 fix(stringifyQuery): filter out empty values (resolves #148)
+
+diff --git a/src/query.ts b/src/query.ts
+index 51925ff..4f202c5 100644
+--- a/src/query.ts
++++ b/src/query.ts
+@@ -70,5 +70,6 @@ export function stringifyQuery(query: QueryObject) {
+   return Object.keys(query)
+     .filter((k) => query[k] !== undefined)
+     .map((k) => encodeQueryItem(k, query[k]))
++    .filter(Boolean)
+     .join("&");
+ }

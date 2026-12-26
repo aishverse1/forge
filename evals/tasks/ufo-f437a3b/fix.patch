@@ -1,0 +1,15 @@
+f437a3b458e378579de45fd09b1f129d3ddc8952 fix: test script protocols insensitively (#180)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index b8c4bd2..4a8aa5c 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -43,7 +43,7 @@ export function hasProtocol(
+   );
+ }
+ 
+-const PROTOCOL_SCRIPT_RE = /^[\s\0]*(blob|data|javascript|vbscript):$/;
++const PROTOCOL_SCRIPT_RE = /^[\s\0]*(blob|data|javascript|vbscript):$/i;
+ 
+ export function isScriptProtocol(protocol?: string) {
+   return !!protocol && PROTOCOL_SCRIPT_RE.test(protocol);

@@ -1,0 +1,64 @@
+base: true
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/tmp/w[39m
+
+ [32m✓[39m test/utilities.test.ts [2m([22m[2m77 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/parse.test.ts [2m([22m[2m54 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/encoding.test.ts [2m([22m[2m58 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/normalize.test.ts [2m([22m[2m65 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/query.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/trailing-slash.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/base.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/resolve.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/join.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/double-slash.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/is-same.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/punycode.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m405 passed[39m[22m[90m (405)[39m
+[2m   Start at [22m 18:53:08
+[2m   Duration [22m 1.52s[2m (transform 133ms, setup 0ms, collect 265ms, tests 49ms, environment 1ms, prepare 402ms)[22m
+
+
+
+hidden-on-base fails: false
+
+[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/resolve.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/join.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/double-slash.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/is-same.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/punycode.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m406 passed[39m[22m[90m (406)[39m
+[2m   Start at [22m 18:53:10
+[2m   Duration [22m 1.50s[2m (transform 96ms, setup 0ms, collect 203ms, tests 54ms, environment 1ms, prepare 412ms)[22m
+
+
+
+with fix: true
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/tmp/w[39m
+
+ [32m✓[39m test/utilities.test.ts [2m([22m[2m78 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/parse.test.ts [2m([22m[2m54 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/encoding.test.ts [2m([22m[2m58 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/normalize.test.ts [2m([22m[2m65 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/query.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/trailing-slash.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/base.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/resolve.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/join.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/double-slash.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/is-same.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/punycode.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m406 passed[39m[22m[90m (406)[39m
+[2m   Start at [22m 18:53:12
+[2m   Duration [22m 1.40s[2m (transform 96ms, setup 0ms, collect 196ms, tests 48ms, environment 1ms, prepare 369ms)[22m
+

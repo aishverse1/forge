@@ -1,0 +1,30 @@
+4ffc601b149bf4c8841c0706c96159421200ef97 fix: strip comment for syntax detection (#196)
+
+diff --git a/src/syntax.ts b/src/syntax.ts
+index 05d12f5..7a5855e 100644
+--- a/src/syntax.ts
++++ b/src/syntax.ts
+@@ -7,16 +7,19 @@ import { isNodeBuiltin, getProtocol } from "./utils";
+ const ESM_RE =
+   /([\s;]|^)(import[\s\w*,{}]*from|import\s*["'*{]|export\b\s*(?:[*{]|default|class|type|function|const|var|let|async function)|import\.meta\b)/m;
+ 
++const CJS_RE =
++  /([\s;]|^)(module.exports\b|exports\.\w|require\s*\(|global\.\w)/m;
++
++const COMMENT_RE = /\/\*.+?\*\/|\/\/.*(?=[nr])/g;
++
+ const BUILTIN_EXTENSIONS = new Set([".mjs", ".cjs", ".node", ".wasm"]);
+ 
+ export function hasESMSyntax(code: string): boolean {
+-  return ESM_RE.test(code);
++  return ESM_RE.test(code.replace(COMMENT_RE, ""));
+ }
+ 
+-const CJS_RE =
+-  /([\s;]|^)(module.exports\b|exports\.\w|require\s*\(|global\.\w)/m;
+ export function hasCJSSyntax(code: string): boolean {
+-  return CJS_RE.test(code);
++  return CJS_RE.test(code.replace(COMMENT_RE, ""));
+ }
+ 
+ export function detectSyntax(code: string) {

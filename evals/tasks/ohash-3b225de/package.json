@@ -1,0 +1,40 @@
+{
+  "name": "ohash",
+  "version": "2.0.10",
+  "description": "Simple object hashing, serialization and comparison utils.",
+  "repository": "unjs/ohash",
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.mts",
+      "default": "./dist/utils/index.mjs"
+    },
+    "./crypto": {
+      "node": {
+        "types": "./dist/crypto/node/index.d.mts",
+        "default": "./dist/crypto/node/index.mjs"
+      },
+      "default": {
+        "types": "./dist/crypto/js/index.d.mts",
+        "default": "./dist/crypto/js/index.mjs"
+      }
+    }
+  },
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "vitest": "3.2.4"
+  }
+}

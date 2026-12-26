@@ -1,0 +1,18 @@
+{
+  "id": "knitwork-b8583d4",
+  "upstream": "unjs/knitwork",
+  "fixSha": "b8583d4db48aa2195667ae161973c54b81160f5d",
+  "baseSha": "0e0cc7a84a021e3eee8ff48a5f1fa18e04bdceeb",
+  "srcFiles": [
+    "src/utils.ts"
+  ],
+  "hiddenTests": [
+    "test/index.test.ts"
+  ],
+  "validation": {
+    "basePasses": true,
+    "hiddenFailsOnBase": true,
+    "hiddenPassesWithFix": true,
+    "checkedAt": "2026-12-18T18:55:20.504Z"
+  }
+}

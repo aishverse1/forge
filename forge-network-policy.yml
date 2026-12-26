@@ -1,0 +1,26 @@
+# forge network policy. Read only from the forge install, never from the repo being changed.
+# Every sandbox gets its own internal Docker network. Nothing can reach a sandbox (ingress: none)
+# and sandboxes can't reach each other. The only way out is the forge egress proxy, which allows
+# HTTPS tunnels to the host:port pairs listed for the current stage and logs every decision.
+version: 1
+default: deny
+ingress: none
+
+# Never reachable, even if an allowlisted name resolves to them (cloud metadata, private ranges).
+alwaysBlock:
+  - 0.0.0.0/8
+  - 10.0.0.0/8
+  - 100.64.0.0/10
+  - 127.0.0.0/8
+  - 169.254.0.0/16
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 224.0.0.0/3
+
+stages:
+  install:
+    description: npm ci --ignore-scripts from the lockfile
+    egress: [registry.npmjs.org:443]
+  test:
+    description: the repo's tests, fully offline
+    egress: []
