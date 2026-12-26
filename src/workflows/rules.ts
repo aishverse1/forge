@@ -24,6 +24,20 @@ export function riskyChanges(files: string[]): { file: string; why: string }[] {
   return out;
 }
 
+/** One line per test from node:test (spec or TAP) or vitest output, failures first. Best effort: empty if the format is unknown. */
+export function testLines(output: string, max = 30): string[] {
+  const found: { ok: boolean; name: string }[] = [];
+  for (const line of output.replace(/\x1b\[[0-9;]*m/g, '').split('\n')) {
+    const m = /^\s*(not ok|ok) \d+ - (.+)$/.exec(line) ?? /^\s*([✔✓✖×]) (.+)$/.exec(line);
+    if (!m) continue;
+    const t = { ok: ['ok', '✔', '✓'].includes(m[1]!), name: m[2]!.replace(/\s*\(?\d+(\.\d+)?\s?ms\)?$/, '').trim() };
+    if (t.name !== 'failing tests:' && !found.some((f) => f.name === t.name && f.ok === t.ok)) found.push(t);
+  }
+  const sorted = [...found.filter((t) => !t.ok), ...found.filter((t) => t.ok)];
+  const lines = sorted.slice(0, max).map((t) => `${t.ok ? '✅' : '❌'} ${t.name}`);
+  return sorted.length > max ? [...lines, `… and ${sorted.length - max} more`] : lines;
+}
+
 /** First-line filter for obvious prompt injection in ticket text. Not a security boundary:
  *  the real guards are per-stage tools, the sandbox and the network policy. */
 const INJECTION: RegExp[] = [

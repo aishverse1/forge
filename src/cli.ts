@@ -2,6 +2,7 @@
  * npm run ticket -- start --id BUG-1 --title "..." --desc "..." --repo ../some-repo [--base main] [--test "npm test"] [--wait]
  * npm run ticket -- status --id BUG-1 [--rev 1]
  * npm run ticket -- retry --id FOR-1        run the ticket again as the next revision (re-reads its text from the tracker)
+ * npm run ticket -- verify --id FOR-1 [--rev 1] [--wait]   test main after the ticket's PR was merged
  * npm run ticket -- answer --id BUG-1 --text "answer to the pipeline's questions"
  * npm run ticket -- intake [--poll 30] [--test "npm test"]      start polling the tracker (Linear or local)
  * npm run ticket -- intake-stop
@@ -12,7 +13,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { connect, retryTicket, startTicket } from './client.js';
+import { connect, retryTicket, startTicket, verifyMerge } from './client.js';
 import { tracker } from './tracker/index.js';
 import { TASK_QUEUE, workflowIdFor } from './config.js';
 import { createLocalTicket, replyLocal } from './tracker/local.js';
@@ -56,6 +57,10 @@ if (cmd === 'start') {
   const h = await retryTicket(client, need('id'), (issueId) => tracker().get(issueId));
   console.log(`started ${h.workflowId}`);
   if (values.wait) console.log(JSON.stringify(await h.result(), null, 2));
+} else if (cmd === 'verify') {
+  const h = await verifyMerge(client, need('id'), Number(values.rev));
+  console.log(`started ${h.workflowId}`);
+  if (values.wait) console.log(JSON.stringify(await h.result(), null, 2));
 } else if (cmd === 'answer') {
   const h = client.workflow.getHandle(workflowIdFor(need('id'), Number(values.rev)));
   await h.signal('clarify', need('text'));
@@ -63,6 +68,8 @@ if (cmd === 'start') {
 } else if (cmd === 'intake') {
   const h = await client.workflow.start(intakeWorkflow, {
     taskQueue: TASK_QUEUE, workflowId: 'forge-intake', workflowIdReusePolicy: 'ALLOW_DUPLICATE',
+    // intake outlives a restart of forge: replace it, so new settings apply (running tickets are not affected)
+    workflowIdConflictPolicy: 'TERMINATE_EXISTING',
     args: [{
       pollSeconds: Number(values.poll),
       defaults: {
@@ -82,7 +89,7 @@ if (cmd === 'start') {
   await replyLocal(need('id'), need('text'));
   console.log('reply added');
 } else {
-  console.error('usage: npm run ticket -- start|status|retry|answer|intake|intake-stop|local-create|local-reply --id ...');
+  console.error('usage: npm run ticket -- start|status|retry|verify|answer|intake|intake-stop|local-create|local-reply --id ...');
   process.exitCode = 1;
 }
 await client.connection.close();

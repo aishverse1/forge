@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { injectionHits, isTestPath, riskyChanges } from '../src/workflows/rules.js';
+import { injectionHits, isTestPath, riskyChanges, testLines } from '../src/workflows/rules.js';
 import { Handoff, jsonSchema, ReviewOut } from '../src/workflows/schemas.js';
 import { parseTicketFields } from '../src/tracker/types.js';
 
@@ -20,6 +20,18 @@ describe('ticket fields', () => {
 describe('test paths', () => {
   it.each(['test/a.js', 'src/__tests__/x.ts', 'pkg/tests/y.py', 'src/foo.test.ts', 'src/foo.spec.mjs'])('%s is a test', (f) => expect(isTestPath(f)).toBe(true));
   it.each(['src/math.js', 'src/testing-utils.ts', 'contest/x.js'])('%s is not a test', (f) => expect(isTestPath(f)).toBe(false));
+});
+
+describe('test lines', () => {
+  it('reads node:test TAP and spec output, failures first', () => {
+    expect(testLines('# Subtest: add\nok 1 - add\n  ---\nnot ok 2 - divide\n# pass 1')).toEqual(['❌ divide', '✅ add']);
+    expect(testLines('✔ add (0.5ms)\n✖ divide (1.2ms)\nℹ pass 1\n✖ failing tests:\n✖ divide (1.2ms)')).toEqual(['❌ divide', '✅ add']);
+  });
+  it('reads vitest output, caps long lists, and is empty for unknown formats', () => {
+    expect(testLines(' ✓ test/a.test.ts (3 tests) 5ms')).toEqual(['✅ test/a.test.ts (3 tests)']);
+    expect(testLines('ok 1 - a\nok 2 - b\nok 3 - c', 2)).toEqual(['✅ a', '✅ b', '… and 1 more']);
+    expect(testLines('all good')).toEqual([]);
+  });
 });
 
 describe('risky areas', () => {

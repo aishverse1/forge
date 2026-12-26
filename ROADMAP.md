@@ -17,14 +17,15 @@ Phases 1–3 are what make the project strong; 4–8 are optional depth.
 - Lockfile-only install stage (scripts off, registry only, cached) + offline test stage
 - Guards: repro test protected, reproduce may only touch tests, risky areas escalate, prompt-injection filter
 - Tracker in/out (Linear + local), clarification wait, Zod handoffs, structured agent output
-- Tests: 41 unit, chaos suite 63/63 across 21 scenarios
+- Tests: 43 unit, chaos suite 71/71 across 25 scenarios
 - **Live:** real Linear ticket → real GitHub PR (FOR-2 → aishverse1/forge-demo PR #1, 18 Dec 2026)
 
 **Exit test:** kill -9 mid-step → no re-run steps, no duplicate PR. ✅ ~19 s recovery.
 
 ## Phase 0.5: loose ends (½ session)
 - [x] Add an **In Review** state to the FORGE team in Linear so tickets move instead of getting a label
-- [ ] Live clarification: a vague ticket, answer by replying on Linear, run continues
+- [x] Live clarification: a vague ticket, answer by replying on Linear, run continues (FOR-4 → PR #3, 26 Dec 2026)
+- [x] Finished tickets ran again once Temporal deleted the old run (24 h); intake now goes by the ticket's own state (chaos V)
 - [x] `npm run ticket -- retry --id <id>`: next revision of an escalated ticket, text re-read from the tracker (chaos R)
 - [ ] Record the demo video (DEMO.md), including the kill -9 scene
 - [ ] Observe one real usage-limit message and the resume after reset (happens on its own; check the log)
@@ -98,6 +99,7 @@ Today only the tests are sandboxed; Claude runs on your Mac (with no shell, but 
 **Exit test:** one live ticket per added ecosystem.
 
 ## Phase 8: after merge (2–3 sessions)
+- [x] Test the merge commit and report on the ticket (chaos W, X, Y)
 - [ ] Local Kubernetes with kind (free), demo app deployed
 - [ ] Canary rollout + automatic rollback on error rate (Argo Rollouts)
 - [ ] Forge comments the deploy result on the ticket

@@ -31,7 +31,7 @@ export async function saveStore(s: Store): Promise<void> {
 export class LocalTracker implements Tracker {
   async listReady() {
     const s = await loadStore();
-    return s.tickets.filter((t) => t.labels.includes('forge') && !['Done', 'Canceled'].includes(t.state))
+    return s.tickets.filter((t) => t.labels.includes('forge') && t.state === 'Todo')
       .map(({ issueId, identifier, title, description, url }) => ({ issueId, identifier, title, description, url }));
   }
 

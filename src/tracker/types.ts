@@ -1,6 +1,6 @@
 /** The ticket system is the interface: tickets come in, comments and states go out. */
 
-export type TicketState = 'In Progress' | 'In Review' | 'Needs Clarification' | 'Escalated';
+export type TicketState = 'In Progress' | 'In Review' | 'Needs Clarification' | 'Escalated' | 'Done';
 
 export interface TrackerTicket {
   /** the tracker's own id, used for comments and updates */
@@ -13,7 +13,10 @@ export interface TrackerTicket {
 }
 
 export interface Tracker {
-  /** open tickets carrying the forge label */
+  /**
+   * Tickets with the forge label that nobody has started. The ticket's own state is the lasting record
+   * that forge took it: Temporal's duplicate check only works until it deletes old runs (24 h by default).
+   */
   listReady(): Promise<TrackerTicket[]>;
   /** one ticket by its tracker id, current title and description (for retries) */
   get(issueId: string): Promise<TrackerTicket | undefined>;

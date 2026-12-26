@@ -23,8 +23,9 @@ export class LinearTracker implements Tracker {
     const page = await this.client.issues({
       first: 50,
       filter: {
-        labels: { name: { eqIgnoreCase: this.label } },
-        state: { type: { nin: ['completed', 'canceled'] } },
+        // a "forge: <state>" label means forge already handled it, e.g. refused it before starting
+        labels: { some: { name: { eqIgnoreCase: this.label } }, every: { name: { notStartsWith: 'forge: ' } } },
+        state: { type: { in: ['triage', 'backlog', 'unstarted'] } },
       },
     });
     return page.nodes.map((i) => ({ issueId: i.id, identifier: i.identifier, title: i.title, description: i.description ?? '', url: i.url }));
@@ -49,7 +50,10 @@ export class LinearTracker implements Tracker {
     const states = await team.states();
     const match = states.nodes.find((s) => s.name.toLowerCase() === state.toLowerCase());
     if (match) {
-      await this.client.updateIssue(issueId, { stateId: match.id });
+      // the state says it now, so drop any older "forge: ..." label
+      const labels = (await issue.labels()).nodes;
+      const keep = labels.filter((l) => !l.name.startsWith('forge: ')).map((l) => l.id);
+      await this.client.updateIssue(issueId, { stateId: match.id, ...(keep.length < labels.length ? { labelIds: keep } : {}) });
       return;
     }
     const name = `forge: ${state}`;

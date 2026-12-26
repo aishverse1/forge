@@ -1,6 +1,8 @@
 import {
-  ActivityFailure, condition, defineQuery, defineSignal, proxyActivities, setHandler, sleep, upsertSearchAttributes, uuid4, workflowInfo,
+  ActivityFailure, condition, defineQuery, defineSignal, ParentClosePolicy, proxyActivities, setHandler, sleep, startChild, upsertSearchAttributes, uuid4, workflowInfo,
 } from '@temporalio/workflow';
+import { WorkflowExecutionAlreadyStartedError } from '@temporalio/common';
+import { afterMergeWorkflow } from './afterMerge.js';
 import { OUTCOME, STAGE, TICKET } from '../searchAttributes.js';
 import type { Duration } from '@temporalio/common';
 import type { z } from 'zod';
@@ -52,6 +54,8 @@ export interface TicketInput {
   /** how often to check the ticket for a reply while waiting (default 30) */
   replyPollSeconds?: number;
   heartbeatTimeoutSec?: number;
+  /** how often to check whether the PR was merged (default 60) */
+  mergePollSeconds?: number;
   /** copied into the run record (runs.jsonl), e.g. { eval: "task-id", trial: "1" } */
   tags?: Record<string, string>;
 }
@@ -423,6 +427,15 @@ export async function ticketWorkflow(input: TicketInput): Promise<TicketResult> 
       title: `${risky.length ? '[needs human review] ' : ''}[${input.ticketId}] ${input.title}`,
       body: prBody(input, status, lastBuild!, lastReview!, reproFiles, diff.stat, risky),
     });
+    // A real GitHub PR: a separate workflow waits for the merge and tests the result.
+    if (input.repo && pr.url.startsWith('https://')) {
+      try {
+        await startChild(afterMergeWorkflow, {
+          workflowId: `after-merge-${slug}`, parentClosePolicy: ParentClosePolicy.ABANDON,
+          args: [{ ticketId: input.ticketId, revision: input.revision, repo: input.repo, prNumber: pr.number, testCommand: input.testCommand, worktreeRoot: input.worktreeRoot, source: input.source, pollSeconds: input.mergePollSeconds }],
+        });
+      } catch (err) { if (!(err instanceof WorkflowExecutionAlreadyStartedError)) throw err; }
+    }
     const extra = { headSha: head.sha, pullRequest: { number: pr.number, url: pr.url }, filesChanged: diff.files, risky };
     if (risky.length) {
       await say(`Escalated: needs human review. Tests and review passed, but the change touches ${risky.map((r) => `${r.file} (${r.why})`).join(', ')}. PR: ${pr.url}`, 'Escalated');

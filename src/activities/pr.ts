@@ -63,3 +63,10 @@ async function github(input: PullRequestInput): Promise<PullRequestResult> {
   if (!Number.isInteger(number)) throw new Error(`gh pr create returned an unexpected URL: ${url}`);
   return { number, url, created: true };
 }
+
+/** Whether a GitHub PR is open, closed or merged, and the commit the merge produced on the base branch. */
+export async function pullRequestState(input: { repo: string; number: number }): Promise<{ state: 'OPEN' | 'CLOSED' | 'MERGED'; mergeSha?: string }> {
+  const { stdout } = await exec(process.env['FORGE_GH_BIN'] ?? 'gh', ['pr', 'view', String(input.number), '--repo', input.repo, '--json', 'state,mergeCommit']);
+  const pr = JSON.parse(stdout) as { state: 'OPEN' | 'CLOSED' | 'MERGED'; mergeCommit: { oid: string } | null };
+  return { state: pr.state, mergeSha: pr.mergeCommit?.oid };
+}

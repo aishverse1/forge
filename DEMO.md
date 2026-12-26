@@ -57,5 +57,5 @@ label or state). Reply on the issue; within ~30 s it continues.
 
 ## If something goes wrong
 - Nothing happens: is intake running (terminal 3)? Is the label exactly `forge`? Is the repo in FORGE_REPOS?
-- Escalated "not in FORGE_REPOS": fix .env, restart the worker, remove and re-add the label... or create a new issue (a finished ticket never re-runs).
+- Escalated "not in FORGE_REPOS": fix .env, restart the worker, then `npm run ticket -- retry --id <ID>` or create a new issue.
 - `npm run ticket -- status --id <ID>` shows the current stage at any time.

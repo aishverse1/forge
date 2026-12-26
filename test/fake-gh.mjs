@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stand-in for the gh CLI's "pr list" and "pr create", backed by FAKE_GH_STORE (JSON).
+// Stand-in for the gh CLI's "pr list", "pr view" and "pr create", backed by FAKE_GH_STORE (JSON).
 // Checks the branch really exists on the git remote, like GitHub would.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,6 +12,10 @@ const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : u
 if (args[0] === 'pr' && args[1] === 'list') {
   const head = flag('--head');
   console.log(JSON.stringify(prs.filter((p) => p.head === head).slice(0, 1).map((p) => ({ number: p.number, url: p.url }))));
+} else if (args[0] === 'pr' && args[1] === 'view') {
+  const pr = prs.find((p) => p.number === Number(args[2]));
+  if (!pr) { console.error('no such pull request'); process.exit(1); }
+  console.log(JSON.stringify({ state: pr.state ?? 'OPEN', mergeCommit: pr.mergeSha ? { oid: pr.mergeSha } : null }));
 } else if (args[0] === 'pr' && args[1] === 'create') {
   const head = flag('--head');
   const remote = execFileSync('git', ['ls-remote', '--heads', 'origin', head]).toString();

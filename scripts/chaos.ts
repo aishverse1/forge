@@ -6,7 +6,7 @@
  * Usage: npm run chaos   (needs: temporal CLI, Docker running)   [-- --only A,G]
  */
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client, Connection } from '@temporalio/client';
@@ -370,6 +370,7 @@ scenarios['Q'] = async (client) => {
   try {
     const handle = await startTicket({ ...ticket('GH-1', dir), repoPath: undefined, repo: 'demo/calc', baseRef: 'main' }, client);
     const result: TicketResult = await withTimeout(handle.result(), 120_000, 'github pr');
+    await client.workflow.getHandle('after-merge-GH-1-r1').terminate(); // the wait for the merge is tested in W, X, Y
     const remoteBranch = execFileSync('git', ['ls-remote', '--heads', path.join(dir, 'mirror', 'demo', 'calc'), 'forge/GH-1-r1']).toString();
     // A retried activity (e.g. the worker died right after creating the PR) must find it, not open another.
     Object.assign(process.env, { FORGE_GH_BIN: env.FORGE_GH_BIN, FAKE_GH_STORE: store });
@@ -450,6 +451,103 @@ scenarios['U'] = async (client) => {
   const { t, result, log } = await runScenario('redsuite', {}, 'RED-1', client, { testCommand: 'npm test --silent && exit 1' });
   expect(S, 'escalated with the reason', result.outcome === 'escalated' && /already fail/.test(result.reason ?? ''), result.reason);
   expect(S, 'no test or fix was written, no PR', starts(log, 'reproduce').length === 0 && starts(log, 'build').length === 0 && t.prs().length === 0);
+};
+
+scenarios['V'] = async (client) => {
+  const S = 'V Temporal forgot old runs';
+  const dir = path.join(WORK, 'forgot');
+  mkdirSync(dir, { recursive: true });
+  const env = { ...mirrorEnv(dir), FAKE_STATE_DIR: path.join(dir, 'fake'), FAKE_LOG: path.join(dir, 'calls.jsonl'), FORGE_DATA_DIR: path.join(dir, 'data') };
+  process.env['FORGE_DATA_DIR'] = env.FORGE_DATA_DIR;
+  const add = (identifier: string, repo: string) => localTracker.createLocalTicket({ identifier, title: 'add() returns the wrong result', description: `repo: ${repo}\n\nadd(2, 3) returns -1.` });
+  const exists = (id: string) => client.workflow.getHandle(id).describe().then(() => true, () => false);
+  const until = async (pred: () => Promise<boolean>, what: string) => {
+    for (let i = 0; i < 120; i++) { if (await pred()) return; await sleep(500); }
+    throw new Error(`timed out waiting for ${what}`);
+  };
+  await add('OLD-1', 'demo/calc'); // ends READY
+  await add('OLD-2', 'someone-else/payments'); // refused before any work starts
+  const old = ['ticket-OLD-1-r1', 'ticket-OLD-2-r1'];
+  const worker = startWorker(env, 'worker-v');
+  const first = await intake(client, dir, 'forge-intake-chaos-v1');
+  let second: Awaited<ReturnType<typeof intake>> | undefined;
+  try {
+    for (const id of old) { await until(() => exists(id), id); await withTimeout(client.workflow.getHandle(id).result(), 120_000, id); }
+    await first.terminate();
+    // what the 24 h retention does: finished runs disappear from Temporal
+    for (const id of old) await client.workflowService.deleteWorkflowExecution({ namespace: 'default', workflowExecution: { workflowId: id } });
+    await until(async () => !(await exists(old[0]!)) && !(await exists(old[1]!)), 'old runs to be deleted');
+    await add('NEW-1', 'demo/calc');
+    second = await intake(client, dir, 'forge-intake-chaos-v2');
+    await until(() => exists('ticket-NEW-1-r1'), 'the new ticket');
+    await withTimeout(client.workflow.getHandle('ticket-NEW-1-r1').result(), 120_000, 'NEW-1');
+    await sleep(2500); // a few more polls
+    expect(S, 'a new ticket is still picked up', true);
+    expect(S, 'the finished ticket did not run again', !(await exists(old[0]!)));
+    expect(S, 'the refused ticket did not run again', !(await exists(old[1]!)));
+  } finally {
+    await first.terminate().catch(() => {});
+    await second?.terminate().catch(() => {});
+    killGroup(worker);
+  }
+};
+
+/** Opens a PR on the fake GitHub, lets `act` merge or close it, and returns what the after-merge check did. */
+async function afterMerge(client: Client, name: string, id: string, act: (git: (...a: string[]) => string, mirror: string) => { state: string; mergeSha?: string }) {
+  const dir = path.join(WORK, name);
+  mkdirSync(dir, { recursive: true });
+  const store = path.join(dir, 'gh-prs.json');
+  const env = {
+    ...mirrorEnv(dir), FORGE_PR_PROVIDER: 'github', FORGE_GH_BIN: path.join(ROOT, 'test', 'fake-gh.mjs'), FAKE_GH_STORE: store,
+    FAKE_STATE_DIR: path.join(dir, 'fake'), FAKE_LOG: path.join(dir, 'calls.jsonl'), FORGE_DATA_DIR: path.join(dir, 'data'),
+  };
+  process.env['FORGE_DATA_DIR'] = env.FORGE_DATA_DIR;
+  const t = await localTracker.createLocalTicket({ identifier: id, title: 'add() returns the wrong result', description: 'x' });
+  let worker = startWorker(env, `worker-${name}-1`);
+  try {
+    const h = await startTicket({ ...ticket(id, dir), repoPath: undefined, repo: 'demo/calc', source: { issueId: t.issueId }, mergePollSeconds: 1 }, client);
+    const ready: TicketResult = await withTimeout(h.result(), 120_000, name);
+    const check = client.workflow.getHandle(`after-merge-${id}-r1`);
+    const waiting = (await check.describe()).status.name === 'RUNNING';
+    killGroup(worker); // the wait for a human must survive a restart
+    const mirror = path.join(dir, 'mirror', 'demo', 'calc');
+    const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: mirror, stdio: 'pipe' }).toString().trim();
+    const prs = JSON.parse(readFileSync(store, 'utf8'));
+    Object.assign(prs[0], act(git, mirror));
+    writeFileSync(store, JSON.stringify(prs));
+    worker = startWorker(env, `worker-${name}-2`);
+    const result = await withTimeout(check.result(), 120_000, `${name} check`);
+    const s = await localTracker.loadStore();
+    return { ready, waiting, result, state: s.tickets[0]?.state, comments: s.comments.map((c) => c.body) };
+  } finally {
+    killGroup(worker);
+  }
+}
+const merge = (git: (...a: string[]) => string, id: string) => { git('merge', '--no-ff', '-m', 'merge', `forge/${id}-r1`); return { state: 'MERGED', mergeSha: git('rev-parse', 'HEAD') }; };
+
+scenarios['W'] = async (client) => {
+  const S = 'W merged, main works';
+  const r = await afterMerge(client, 'mergegood', 'MG-1', (git) => merge(git, 'MG-1'));
+  expect(S, 'waited for the merge across a worker restart', r.ready.outcome === 'ready' && r.waiting);
+  expect(S, 'tested the merge commit, listed the checks, ticket Done', r.result.outcome === 'healthy' && r.state === 'Done' && r.comments.some((c) => c.includes('Merged and checked') && c.includes('✅ repro: add(2, 3) is 5')), `${r.result.outcome}, ${r.state}`);
+};
+
+scenarios['X'] = async (client) => {
+  const S = 'X merged, main breaks';
+  const r = await afterMerge(client, 'mergebad', 'MB-1', (git, mirror) => {
+    // someone else's change, green on the old main, relies on the behaviour this PR fixes
+    writeFileSync(path.join(mirror, 'test', 'other.test.js'), "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { add } from '../src/math.js';\n\ntest('other', () => assert.equal(add(9, 4), 5));\n");
+    git('add', '-A'); git('commit', '-q', '-m', 'other change');
+    return merge(git, 'MB-1');
+  });
+  expect(S, 'caught a break the PR alone did not show', r.ready.outcome === 'ready' && r.result.outcome === 'broken', r.result.reason);
+  expect(S, 'ticket Escalated, naming the failed test', r.state === 'Escalated' && r.comments.some((c) => c.includes('revert the PR') && c.includes('❌ other') && c.includes('✅ repro')), r.state);
+};
+
+scenarios['Y'] = async (client) => {
+  const S = 'Y PR closed, not merged';
+  const r = await afterMerge(client, 'mergeclosed', 'MC-1', () => ({ state: 'CLOSED' }));
+  expect(S, 'stopped waiting, ticket left alone', r.result.outcome === 'closed' && r.state === 'In Review', r.state);
 };
 
 function t_log(env: { FAKE_LOG: string }) { return calls(env.FAKE_LOG); }
