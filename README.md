@@ -42,8 +42,7 @@ never chat with the agents. Forge posts progress on the ticket, asks questions t
 - **What is interesting:** the model is only one part. Ordinary code decides what the agent may touch, what
   counts as "reproduced", when a human must look, and how to recover from a crash.
 
-It runs on a laptop. Claude calls go through the `claude` CLI on your subscription, not API credits
-(`ANTHROPIC_API_KEY` is stripped before each call).
+Claude authentication: Forge uses the locally installed Claude Code CLI and your existing Claude subscription. No Anthropic API key or API billing setup is required. Each user must authenticate Claude Code on their own machine.
 
 ## 2. Problem Statement
 
